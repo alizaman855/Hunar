@@ -36,5 +36,4 @@ const STATIC_SUBPATHS = new Set([
   "general",
   "workspaces",
   "email",
-  "team",
 ]);

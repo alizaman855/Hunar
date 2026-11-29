@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 
 const DB_URL = process.env.TEST_DATABASE_URL;
-const TEST_USER = { email: "owner@test.dev", name: "Owner", image: null, role: "OWNER" as const };
+const TEST_USER = { actor: "admin" };
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("@/server/auth/guards", async () => {

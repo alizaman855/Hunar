@@ -1,6 +1,7 @@
 import type { ActivityType } from "@prisma/client";
 import { ArrowRightLeft, FileText, Mail, MailOpen, MessageCircle, NotebookPen, Package, Phone, Send } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
+import { ADMIN_ACTOR } from "@/lib/session";
 import { ACTIVITY_LABEL } from "@/features/leads/constants";
 import type { LeadDetail } from "@/features/leads/queries";
 
@@ -15,6 +16,13 @@ const ICON: Record<ActivityType, React.ComponentType<{ className?: string }>> = 
   QUOTE_SENT: FileText,
   SAMPLE_SENT: Package,
 };
+
+/** "admin" = you in the app; null = automation (cron, import jobs); older rows may hold an email. */
+function actorLabel(actor: string | null): string {
+  if (!actor) return "system";
+  if (actor === ADMIN_ACTOR) return "you";
+  return actor.split("@")[0] ?? actor;
+}
 
 export function ActivityTimeline({ activities, tz }: { activities: LeadDetail["activities"]; tz: string }) {
   if (!activities.length) {
@@ -36,7 +44,7 @@ export function ActivityTimeline({ activities, tz }: { activities: LeadDetail["a
                 <time dateTime={a.createdAt.toISOString()} className="text-xs text-muted-foreground">
                   {formatDateTime(a.createdAt, tz)}
                 </time>
-                <span className="text-xs text-muted-foreground">{a.createdByEmail ? `· ${a.createdByEmail.split("@")[0]}` : "· system"}</span>
+                <span className="text-xs text-muted-foreground">· {actorLabel(a.createdByEmail)}</span>
               </p>
               {a.content && <p className="mt-0.5 text-sm whitespace-pre-wrap text-muted-foreground">{a.content}</p>}
             </div>

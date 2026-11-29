@@ -159,7 +159,7 @@ export async function commitImport(input: unknown): Promise<ActionResult<CommitR
         type: "NOTE",
         content: `Imported from ${origin}${row.suppressed ? " — on the suppression list, marked Do not contact" : ""}`,
         metadata: { import: { file: importInput.fileName, sheet: row.sheetName, row: row.rowNumber } },
-        createdByEmail: user.email,
+        createdByEmail: user.actor,
       });
     } else {
       const target = row.dbMatches.find((m) => m.id === decision.mergeIntoId);
@@ -192,7 +192,7 @@ export async function commitImport(input: unknown): Promise<ActionResult<CommitR
             type: "NOTE",
             content: `Merged from ${m.origin}${fields.length ? ` (updated: ${fields.join(", ")})` : " (nothing new)"}`,
             metadata: { import: { origin: m.origin, fields } },
-            createdByEmail: user.email,
+            createdByEmail: user.actor,
           },
         ];
         if (patch.status) {
@@ -201,7 +201,7 @@ export async function commitImport(input: unknown): Promise<ActionResult<CommitR
             type: "STATUS_CHANGE",
             content: `${LEAD_STATUS_LABEL[existing.status]} → ${LEAD_STATUS_LABEL[patch.status]}`,
             metadata: { from: existing.status, to: patch.status, via: "import" },
-            createdByEmail: user.email,
+            createdByEmail: user.actor,
           });
         }
         await tx.activity.createMany({ data: activities });

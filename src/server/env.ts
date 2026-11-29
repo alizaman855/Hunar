@@ -5,16 +5,6 @@ import { z } from "zod";
  * Server environment, validated once on first access.
  * Variables for features not built yet are optional; each phase tightens its own.
  */
-const csv = z
-  .string()
-  .default("")
-  .transform((s) =>
-    s
-      .split(",")
-      .map((v) => v.trim().toLowerCase())
-      .filter(Boolean),
-  );
-
 const optional = z
   .string()
   .optional()
@@ -27,10 +17,9 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   DIRECT_URL: optional,
 
-  AUTH_SECRET: z.string().min(16, "AUTH_SECRET must be at least 16 chars (run `npx auth secret`)"),
-  AUTH_GOOGLE_ID: z.string().min(1),
-  AUTH_GOOGLE_SECRET: z.string().min(1),
-  ALLOWED_EMAILS: csv,
+  // Single-password login (see src/lib/session.ts)
+  ADMIN_PASSWORD: z.string().min(8, "ADMIN_PASSWORD must be at least 8 characters"),
+  SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters (openssl rand -hex 32)"),
 
   // Cron (QStash + manual bearer)
   CRON_SECRET: optional,

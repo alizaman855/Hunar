@@ -19,11 +19,6 @@ datasource db {
 
 // ───────────────────────────── Enums ─────────────────────────────
 
-enum UserRole {
-  OWNER
-  MEMBER
-}
-
 enum LeadType {
   GYM
   BRAND
@@ -164,22 +159,6 @@ enum AiKind {
   FIRST_LINE
   REPLY_DRAFT
   CAPTION
-}
-
-// ───────────────────────── Auth / team ─────────────────────────
-// Login is allowed for ALLOWED_EMAILS (env, always OWNER) plus active User rows
-// added in Settings → Team. Sessions are JWT, so no adapter tables are needed.
-
-model User {
-  id          String    @id @default(cuid())
-  email       String    @unique
-  name        String?
-  image       String?
-  role        UserRole  @default(MEMBER)
-  active      Boolean   @default(true)
-  lastLoginAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
 }
 
 // ───────────────────────────── Core ─────────────────────────────

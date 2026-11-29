@@ -1,45 +1,26 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import type { UserRole, Workspace } from "@prisma/client";
-import { auth } from "@/auth";
+import type { Workspace } from "@prisma/client";
 import { db } from "@/server/db";
-import { resolveAccess } from "@/server/auth/access";
+import { hasValidSession } from "@/server/auth/session";
+import { ADMIN_ACTOR } from "@/lib/session";
 import { ALL_WORKSPACES } from "@/lib/workspace";
 
 export type SessionUser = {
-  email: string;
-  name: string | null;
-  image: string | null;
-  role: UserRole;
+  /** Stored as Activity.createdByEmail for actions taken in the app. */
+  actor: string;
 };
 
 /**
  * Use in every Server Component, Server Action and route handler that touches data.
- * Re-checks the allowlist on each request, so removing a team member takes effect
- * immediately (the JWT alone would stay valid until it expires).
+ * Middleware already blocks unauthenticated requests; this re-checks the signed
+ * session cookie so a middleware bypass alone can't expose data.
  */
 export const requireUser = cache(async (): Promise<SessionUser> => {
-  const session = await auth();
-  const email = session?.user?.email?.toLowerCase();
-  if (!email) redirect("/login");
-
-  const role = await resolveAccess(email);
-  if (!role) redirect("/login?error=AccessDenied");
-
-  return {
-    email,
-    name: session?.user?.name ?? null,
-    image: session?.user?.image ?? null,
-    role,
-  };
+  if (!(await hasValidSession())) redirect("/login");
+  return { actor: ADMIN_ACTOR };
 });
-
-export async function requireOwner(): Promise<SessionUser> {
-  const user = await requireUser();
-  if (user.role !== "OWNER") redirect("/");
-  return user;
-}
 
 export const listWorkspaces = cache(async () =>
   db.workspace.findMany({

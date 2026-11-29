@@ -4,7 +4,7 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 (`thehunar.pk`, `thehunarleather`, `hunarinstruments`).
 
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
-PostgreSQL + Prisma 6 · Auth.js v5 (Google, allowlist) · Upstash QStash for cron.
+PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
 > Status: **Phase 2** — leads table, Kanban pipeline, lead detail, activities, CSV/XLSX import & export.
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
@@ -27,11 +27,18 @@ Use a single `.env` file (Prisma CLI and Next.js both read it).
 | --- | --- |
 | `DATABASE_URL` | Neon → Connection string, **pooled** (`-pooler` host) |
 | `DIRECT_URL` | Neon → Connection string, **direct** (used by `prisma migrate`) |
-| `AUTH_SECRET` | `npx auth secret` |
-| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web). Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google` and `https://<your-app>.vercel.app/api/auth/callback/google` |
-| `ALLOWED_EMAILS` | Comma-separated owner emails. Always allowed and always OWNER. Team members are added later in Settings → Team. |
+| `ADMIN_PASSWORD` | The one password for the app (min 8 chars). Changing it signs out all sessions. |
+| `SESSION_SECRET` | Signs the session cookie, min 32 chars: `openssl rand -hex 32` |
 | `APP_URL` | `http://localhost:3000` locally, your public URL in production |
 | `CRON_SECRET` | Any long random string (`openssl rand -hex 32`) |
+
+## Login
+
+Single user, single password. `/login` asks for `ADMIN_PASSWORD`; a correct password sets a
+signed, `httpOnly` session cookie valid for 30 days (HMAC-SHA256, `src/lib/session.ts`).
+Middleware protects every page except `/login`; `/api/cron/*` is excluded and authenticates with
+QStash signatures / `CRON_SECRET` instead. Server code re-checks the cookie (`requireUser`) on
+every request. After 5 wrong passwords the login locks for a minute.
 
 ## Cron (Vercel Hobby + Upstash QStash)
 
@@ -105,9 +112,9 @@ check the generated SQL for a `DROP` of these and remove it if present.
 
 ```
 prisma/            schema, migrations, seed
-src/app/(auth)     login
+src/app/(auth)     password login
 src/app/(app)/[ws] workspace-scoped pages; ws = workspace slug | "all"
-src/app/api        auth + cron routes
+src/app/api        cron routes
 src/server/        server-only code: env, db, auth guards, cron, (email, inbox, outreach, ai, pdf)
 src/features/      per-feature actions, queries, schemas, components (from phase 2)
 src/components/    shadcn/ui + layout
@@ -116,4 +123,4 @@ tests/             Vitest
 
 **Workspace scoping rule:** every page and action calls `getWorkspaceContext(ws)` or
 `requireWorkspace(ws)` from `src/server/auth/guards.ts`, and every query filters by the
-returned `workspace.id`. Both re-check the allowlist on every request.
+returned `workspace.id`. Both re-check the session cookie on every request.

@@ -35,7 +35,7 @@ export function AppShell({ ctx, children }: { ctx: WorkspaceContext; children: R
           <WorkspaceSwitcher workspaces={switcherWorkspaces} currentSlug={ctx.slug} />
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
-            <UserMenu name={ctx.user.name} email={ctx.user.email} image={ctx.user.image} role={ctx.user.role} />
+            <UserMenu />
           </div>
         </header>
         <main className="flex-1 px-4 py-6 md:px-6">{children}</main>

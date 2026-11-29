@@ -73,7 +73,7 @@ export async function createLead(
       },
     });
     if (status !== "NOT_CONTACTED") {
-      await applyStatusChange(tx, created, status, { userEmail: user.email, via: "create" });
+      await applyStatusChange(tx, created, status, { userEmail: user.actor, via: "create" });
     }
     if (suppressed) {
       await tx.activity.create({
@@ -81,7 +81,7 @@ export async function createLead(
           leadId: created.id,
           type: "NOTE",
           content: `On the suppression list (${suppressed.reason.toLowerCase()}: ${suppressed.value}) — marked Do not contact`,
-          createdByEmail: user.email,
+          createdByEmail: user.actor,
         },
       });
     }
@@ -118,7 +118,7 @@ export async function updateLead(
     if (Object.keys(data).length) await tx.lead.update({ where: { id: lead.id }, data });
     if (status) {
       await applyStatusChange(tx, lead, status, {
-        userEmail: user.email,
+        userEmail: user.actor,
         via: "edit",
         lostReason: fields.lostReason,
       });
@@ -156,7 +156,7 @@ export async function changeLeadStatus(
   if (!lead) return fail("Lead not found.");
 
   const changed = await db.$transaction((tx) =>
-    applyStatusChange(tx, lead, status.data, { userEmail: user.email, via: "board", lostReason }),
+    applyStatusChange(tx, lead, status.data, { userEmail: user.actor, via: "board", lostReason }),
   );
   revalidateLeads(ws, lead.id);
   return ok({ changed });
@@ -185,7 +185,7 @@ export async function logActivity(
 
   await db.$transaction(async (tx) => {
     await tx.activity.create({
-      data: { leadId: lead.id, type, content: content || null, createdByEmail: user.email },
+      data: { leadId: lead.id, type, content: content || null, createdByEmail: user.actor },
     });
     if (type === "NOTE") return;
 
@@ -201,7 +201,7 @@ export async function logActivity(
     });
     if (lead.status === "NOT_CONTACTED") {
       await applyStatusChange(tx, { ...lead, firstContactAt: now }, "MESSAGED", {
-        userEmail: user.email,
+        userEmail: user.actor,
         via: `log:${type}`,
         now,
       });
@@ -236,7 +236,7 @@ export async function bulkChangeStatus(ws: string, ids: string[], to: LeadStatus
   await db.$transaction(
     async (tx) => {
       for (const lead of leads) {
-        if (await applyStatusChange(tx, lead, status.data, { userEmail: user.email, via: "bulk" })) changed++;
+        if (await applyStatusChange(tx, lead, status.data, { userEmail: user.actor, via: "bulk" })) changed++;
       }
     },
     { timeout: 60_000 },
