@@ -56,7 +56,7 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Marketing",
-    items: [{ label: "Content", href: "/content", icon: CalendarDays, workspaceOnly: true }],
+    items: [{ label: "Content", href: "/content", icon: CalendarDays }],
   },
   {
     items: [{ label: "Settings", href: "/settings", icon: Settings }],

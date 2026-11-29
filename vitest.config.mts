@@ -12,5 +12,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // First imports (Prisma + module transforms) can take several seconds on Windows.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

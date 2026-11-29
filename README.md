@@ -6,8 +6,8 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
 PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
-> Status: **Phase 6**: quotes (PDF + email), samples, orders and suppliers, on top of DM tasks and AI
-> helpers (phase 5) and sequences, reply detection and the local worker (phase 4).
+> Status: **Phase 7**: content planner, on top of quotes/samples/orders/suppliers (phase 6), DM tasks
+> and AI helpers (phase 5) and sequences, reply detection and the local worker (phase 4).
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
 
 ## Local setup
@@ -178,6 +178,27 @@ already further along keeps its status. A Lost lead moves back into the pipeline
 - **No delete**: orders can only be cancelled (leads with orders can't be deleted either).
 - Orders page: filter by All / Open / each status; shows total, profit + margin and outstanding per order,
   with totals (excluding cancelled orders).
+
+## Content planner
+
+Marketing → **Content** (per workspace, and all pages together in the All view).
+
+- **Month** and **week** calendars (Monday first) plus a **list** of every post. Ideas without a date sit
+  beside the calendar. Click a day's **+** or **New post**; click a post to edit it.
+- Fields: date, page, type (Image / Carousel / Reel / Story), product, caption, hashtags (normalized to
+  `#lowercase`), status (Idea / Ready / Posted), likes, comments, DMs received, notes.
+- **Upload images / videos** (JPG, PNG, WebP, GIF, HEIC, MP4, MOV, WebM, up to 100 MB each). Files are
+  stored on this computer in `uploads/content/<post>/` (git-ignored) and served only to a logged-in
+  session. A new post is saved first so its files have a home. Deleting a post deletes its files.
+- **Copy caption + hashtags** puts both on the clipboard. **Mark as posted** sets `postedAt`; enter likes,
+  comments and DMs later.
+- **Write caption** (only with `AI_API_KEY`): a caption plus hashtags from the page, type, product and
+  notes. Cached like the other AI helpers.
+- **Import**: upload `Hunar_Business_Tracker.xlsx` (or a CSV). The “Content Plan” tab (or the first tab
+  with those headers) is read: Date, Page, Post Type, Product, Caption, Hashtags, Status, Likes, Comments,
+  DMs Received. Page is matched to a workspace by handle; an empty Page uses the current workspace.
+  Preview first; rows already in the planner (same page, date and caption) are skipped, so importing
+  twice is safe. Unknown types/statuses become Image/Idea with a warning.
 
 ## Reply detection (Gmail IMAP)
 

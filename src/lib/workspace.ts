@@ -4,7 +4,7 @@ export const ALL_WORKSPACES = "all";
 export const WORKSPACE_COOKIE = "hunar_ws";
 
 /** Sections that only make sense inside a single workspace. */
-export const WORKSPACE_ONLY_SECTIONS = new Set(["leads", "outreach", "quotes", "samples", "orders", "content"]);
+export const WORKSPACE_ONLY_SECTIONS = new Set(["leads", "outreach", "quotes", "samples", "orders"]);
 
 /**
  * Builds the URL for switching to `targetSlug` while keeping the user on the same

@@ -559,7 +559,8 @@ model ContentPost {
   likes        Int        @default(0)
   comments     Int        @default(0)
   dmsReceived  Int        @default(0)
-  mediaUrls    String[]   @default([])
+  mediaUrls    String[]   @default([]) // "/uploads/content/<postId>/<file>" (local storage)
+  notes        String?    @db.Text
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
