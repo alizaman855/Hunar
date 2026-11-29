@@ -33,6 +33,7 @@ export function createSmtpProvider(options: Options): EmailProvider {
           text: email.text,
           html: email.html,
           headers: email.headers,
+          attachments: email.attachments?.map((a) => ({ filename: a.filename, content: Buffer.from(a.content), contentType: a.contentType })),
         });
         return { messageId: info.messageId };
       } catch (error) {

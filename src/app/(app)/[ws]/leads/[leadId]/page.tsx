@@ -3,6 +3,7 @@ import { toDateInputValue } from "@/lib/dates";
 import { isAiConfigured } from "@/server/ai";
 import { requireWorkspace } from "@/server/auth/guards";
 import { listDmTemplates } from "@/features/dm-tasks/queries";
+import { listSupplierOptions } from "@/features/suppliers/queries";
 import { getBusinessTimezone } from "@/server/settings";
 import { getLeadDetail, listActiveSequences } from "@/features/leads/queries";
 import { snippet } from "@/server/inbox/classify";
@@ -25,10 +26,11 @@ export default async function LeadDetailPage({ params }: Props) {
   const { ws, leadId } = await params;
   const { workspace } = await requireWorkspace(ws);
   const [lead, tz] = await Promise.all([getLeadDetail(workspace.id, leadId), getBusinessTimezone()]);
-  const [emailCtx, sequences, dmTemplates] = await Promise.all([
+  const [emailCtx, sequences, dmTemplates, suppliers] = await Promise.all([
     getSendContext(workspace, lead),
     listActiveSequences(workspace.id),
     listDmTemplates(workspace.id),
+    listSupplierOptions(),
   ]);
   const aiEnabled = isAiConfigured();
   const unread = lead.emails.filter((e) => e.direction === "IN" && !e.readAt);
@@ -44,6 +46,7 @@ export default async function LeadDetailPage({ params }: Props) {
         sequences={sequences}
         activeSequenceName={active?.sequence.name ?? null}
         dmTemplates={dmTemplates}
+        suppliers={suppliers}
         today={toDateInputValue(new Date(), tz)}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">

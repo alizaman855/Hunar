@@ -38,6 +38,9 @@ const schema = z.object({
   AI_API_KEY: optional,
   AI_MODEL: optional,
 
+  // Shown on quote PDFs (phase 6), e.g. "+92 300 1234567"
+  BUSINESS_WHATSAPP: optional,
+
   // Storage (phase 6–7)
   BLOB_READ_WRITE_TOKEN: optional,
 });

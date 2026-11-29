@@ -8,6 +8,7 @@ export type OutgoingEmail = {
   text: string;
   html: string;
   headers?: Record<string, string>;
+  attachments?: { filename: string; content: Uint8Array; contentType: string }[];
 };
 
 export type SendResult = { messageId: string };

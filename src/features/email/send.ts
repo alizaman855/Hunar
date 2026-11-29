@@ -11,6 +11,23 @@ import { suppressionLookup } from "@/features/leads/dedupe";
 import { applyStatusChange } from "@/features/leads/status";
 import { sendBlock, type SendBlock, type TemplateVars } from "@/features/email/render";
 import { advanceAfterSend } from "@/server/outreach/sequence-timing";
+import { markQuoteSent, quotePdf } from "@/features/quotes/server";
+
+/** What EmailMessage.attachments holds: references, rendered at send time. */
+export type AttachmentRef = { kind: "quote"; quoteId: string };
+export const attachmentRefs = (json: unknown): AttachmentRef[] =>
+  Array.isArray(json) ? (json as AttachmentRef[]).filter((a) => a?.kind === "quote" && typeof a.quoteId === "string") : [];
+
+/** Renders attachment files (quote PDFs) for an outgoing email. */
+export async function renderAttachments(json: unknown): Promise<NonNullable<OutgoingEmail["attachments"]>> {
+  const out: NonNullable<OutgoingEmail["attachments"]> = [];
+  for (const ref of attachmentRefs(json)) {
+    const pdf = await quotePdf(ref.quoteId);
+    if (!pdf) throw new EmailSendError("The attached quote no longer exists.");
+    out.push({ filename: pdf.fileName, content: pdf.bytes, contentType: "application/pdf" });
+  }
+  return out;
+}
 
 /** Seconds between "Send" and the email actually going out (the Undo window). */
 export const UNDO_SECONDS = 10;
@@ -188,12 +205,16 @@ export async function dispatchEmail(id: string, now: Date = new Date()): Promise
   }
 
   try {
-    const { messageId } = await getEmailProvider().send(outgoingFrom(message));
+    const attachments = await renderAttachments(message.attachments);
+    const { messageId } = await getEmailProvider().send({ ...outgoingFrom(message), attachments });
     const sentAt = new Date();
     await db.$transaction(async (tx) => {
       const threadId = message.threadId ?? message.enrollment?.threadId ?? messageId;
       await tx.emailMessage.update({ where: { id }, data: { status: "SENT", sentAt, messageId, threadId, error: null } });
       if (message.lead && !message.isTest) await applySentEffects(tx, message.lead, message.subject, id, sentAt);
+      if (message.lead && !message.isTest) {
+        for (const ref of attachmentRefs(message.attachments)) await markQuoteSent(tx, ref.quoteId, { actor: ADMIN_ACTOR, via: "email", now: sentAt });
+      }
       const e = message.enrollment;
       if (e) {
         const next = advanceAfterSend(e, e.sequence.steps, sentAt);

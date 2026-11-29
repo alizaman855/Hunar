@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, FlaskConical, Loader2, Mail, Send } from "lucide-react";
+import { Ban, FlaskConical, Loader2, Mail, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,17 @@ import { insertAtCursor, VariableChips } from "@/features/email/components/varia
 import { TEMPLATE_CATEGORY_LABEL } from "@/features/templates/schemas";
 import { cn } from "@/lib/utils";
 
-/** A prefilled reply (e.g. an AI draft). Opens without a trigger button and threads onto the inbound email. */
-export type ComposeDraft = { subject: string; body: string; replyToEmailId: string };
+/**
+ * A prefilled email that opens without a trigger button: an AI reply draft (threads onto
+ * the inbound email) or "Email quote" (attaches the quote PDF).
+ */
+export type ComposeDraft = {
+  subject: string;
+  body: string;
+  replyToEmailId?: string | null;
+  templateId?: string | null;
+  quote?: { id: string; number: string } | null;
+};
 
 type Props = { ws: string; leadId: string; businessName: string; ctx: SendContext; draft?: ComposeDraft; onClosed?: () => void };
 
@@ -38,7 +47,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
   const router = useRouter();
   const [open, setOpen] = useState(Boolean(draft));
   const firstTemplate = draft ? undefined : (ctx.templates.find((t) => t.category === "FIRST_TOUCH") ?? ctx.templates[0]);
-  const [templateId, setTemplateId] = useState<string | null>(firstTemplate?.id ?? null);
+  const [templateId, setTemplateId] = useState<string | null>(draft ? (draft.templateId ?? null) : (firstTemplate?.id ?? null));
   const [subject, setSubject] = useState(draft?.subject ?? firstTemplate?.subject ?? "");
   const [body, setBody] = useState(draft?.body ?? firstTemplate?.body ?? "");
   const [sending, startSend] = useTransition();
@@ -74,6 +83,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
         body,
         idempotencyKey: idempotencyKey.current,
         replyToEmailId: draft?.replyToEmailId ?? null,
+        quoteId: draft?.quote?.id ?? null,
       });
       if (!res.ok) return void toast.error(res.error);
       onOpenChange(false);
@@ -88,7 +98,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
 
   const sendTest = () =>
     startTest(async () => {
-      const res = await sendTestEmail(ws, { subject, body, templateId, leadId });
+      const res = await sendTestEmail(ws, { subject, body, templateId, leadId, quoteId: draft?.quote?.id ?? null });
       if (!res.ok) return void toast.error(res.error);
       toast.success(`Test sent to ${res.data.to}`);
     });
@@ -110,7 +120,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
       )}
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
-          <DialogTitle>{draft ? `Reply to ${businessName}` : `Email ${businessName}`}</DialogTitle>
+          <DialogTitle>{draft?.quote ? `Email quote ${draft.quote.number}` : draft ? `Reply to ${businessName}` : `Email ${businessName}`}</DialogTitle>
           <DialogDescription>
             From {ctx.fromName} &lt;{ctx.fromAddress}&gt; · goes out {ctx.undoSeconds}s after you press Send (you can undo).
           </DialogDescription>
@@ -206,6 +216,11 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
             className="font-mono text-[13px] leading-relaxed"
           />
           <p className="text-xs text-muted-foreground">Edits here apply to this email only, not the template.</p>
+          {draft?.quote && (
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-1 text-xs">
+              <Paperclip className="size-3.5" /> {draft.quote.number}.pdf attached
+            </p>
+          )}
         </div>
       </div>
     );

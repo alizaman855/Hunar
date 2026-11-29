@@ -6,8 +6,8 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
 PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
-> Status: **Phase 5**: Instagram DM tasks and optional AI helpers (first lines, reply drafts), on top of
-> sequences, reply detection and the local worker from phase 4.
+> Status: **Phase 6**: quotes (PDF + email), samples, orders and suppliers, on top of DM tasks and AI
+> helpers (phase 5) and sequences, reply detection and the local worker (phase 4).
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
 
 ## Local setup
@@ -137,6 +137,47 @@ Restart the server after changing these. For lower cost on Anthropic, `AI_MODEL=
 - **Cache:** every result is stored in `AiGeneration`, keyed by a hash of the kind, provider, model and
   exact prompt. The same input never costs twice; changing the lead's fields or templates makes a new
   request.
+
+## Sales: suppliers, quotes, samples, orders
+
+Lead status only moves **forward** from these actions (Quoted → Sample sent → Order); a lead that is
+already further along keeps its status. A Lost lead moves back into the pipeline.
+
+**Suppliers** (Sales → Suppliers, shared by all workspaces, also in the All view)
+- Name, contact person, phone (stored as +92…, with a WhatsApp button), location, quality rating 1–5, notes.
+- Products per supplier: name, category, MOQ, price at 50 / 100 / 300 pcs (PKR), sample cost, lead time.
+- **Margin calculator** (Suppliers page): pick a product, enter your USD price and quantity. It uses the
+  price tier for that quantity (300 tier from 300 pcs, 100 tier from 100, else 50) and
+  `Settings.usdToPkrRate`, and shows cost per piece, profit per piece, total profit and margin %.
+
+**Quotes** (lead page → **Create quote**, list under Sales → Quotes)
+- Line items (product, description, qty, USD unit price), terms (prefilled: MOQ, lead time, 50% advance /
+  50% before shipping), valid-until date (default +30 days).
+- Numbered `Q-2026-0001` on creation by one atomic `INSERT … ON CONFLICT … RETURNING` on `Counter`, so two
+  quotes can never share a number. Numbering restarts each year (business timezone).
+- **Download PDF**: A4, workspace name, your email (`SMTP_USER`) and WhatsApp (`BUSINESS_WHATSAPP` in
+  `.env`, optional), lead details, items, total, terms. Generated on demand with `pdf-lib`.
+- **Email quote** opens the compose dialog (your `Quote` template if you have one) with the PDF attached.
+  "Send test to myself" includes the attachment too.
+- Status: Draft / Sent / Accepted / Rejected. A quote is marked **Sent** when the email actually goes out
+  (or when you pick Sent by hand): `QUOTE_SENT` activity, lead → Quoted. Only drafts can be edited; a
+  sent quote is what the customer has.
+
+**Samples** (lead page → **Mark sample sent**, list under Sales → Samples)
+- Product, supplier, cost (PKR), courier, tracking number, sent date. Logs `SAMPLE_SENT`, lead → Sample sent.
+- Samples page: All / **In transit** (sent, not delivered). **Delivered** sets the delivery date and feedback.
+
+**Orders** (accepted quote → **Create order**, or lead page → **Create order**; list under Sales → Orders)
+- Line items with supplier product (picking one fills the supplier cost for the quantity) and supplier
+  cost (PKR/pc). Numbered `HO-2026-0001`. Today's `usdToPkrRate` is saved on the order, so its profit
+  doesn't change when the rate changes later. Lead → Order.
+- Only an **accepted** quote can become an order.
+- Payments: advance paid + date, balance paid + date (together at most the total); outstanding is shown.
+- Status: Confirmed → In production → QC → Shipped → Delivered, or Cancelled. Courier, tracking, due date.
+  `shippedAt` / `deliveredAt` are stamped the first time.
+- **No delete**: orders can only be cancelled (leads with orders can't be deleted either).
+- Orders page: filter by All / Open / each status; shows total, profit + margin and outstanding per order,
+  with totals (excluding cancelled orders).
 
 ## Reply detection (Gmail IMAP)
 
@@ -286,7 +327,7 @@ prisma/            schema, migrations, seed
 src/app/(auth)     password login
 src/app/(app)/[ws] workspace-scoped pages; ws = workspace slug | "all"
 src/app/api        cron routes
-src/server/        server-only code: env, db, auth guards, cron, email, inbox, outreach, ai, (pdf)
+src/server/        server-only code: env, db, auth guards, cron, email, inbox, outreach, ai
 src/features/      per-feature actions, queries, schemas, components (from phase 2)
 src/components/    shadcn/ui + layout
 tests/             Vitest

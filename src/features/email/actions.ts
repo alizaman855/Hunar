@@ -17,6 +17,7 @@ import {
   dispatchEmail,
   reserveDailySlot,
   outgoingFrom,
+  renderAttachments,
   signatureFor,
   UNDO_SECONDS,
   varsFor,
@@ -30,6 +31,8 @@ const composeSchema = z.object({
   idempotencyKey: z.string().uuid(),
   /** Inbound email this answers: threads the reply (In-Reply-To / References). */
   replyToEmailId: z.string().min(1).nullable().optional(),
+  /** Quote whose PDF is attached ("Email quote"). */
+  quoteId: z.string().min(1).nullable().optional(),
 });
 export type ComposeInput = z.infer<typeof composeSchema>;
 
@@ -54,7 +57,7 @@ export async function queueEmail(
   const { workspace } = await requireWorkspace(ws);
   const parsed = composeSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid email.");
-  const { templateId, subject, body, idempotencyKey, replyToEmailId } = parsed.data;
+  const { templateId, subject, body, idempotencyKey, replyToEmailId, quoteId } = parsed.data;
 
   const existing = await db.emailMessage.findUnique({ where: { idempotencyKey } });
   if (existing) return ok({ id: existing.id, scheduledFor: (existing.scheduledFor ?? existing.createdAt).toISOString() });
@@ -80,6 +83,9 @@ export async function queueEmail(
       })
     : null;
   if (replyToEmailId && !original) return fail("The email you're replying to wasn't found.");
+  if (quoteId && !(await db.quote.findFirst({ where: { id: quoteId, leadId: lead.id }, select: { id: true } }))) {
+    return fail("The quote to attach wasn't found.");
+  }
 
   try {
     const message = await db.$transaction(async (tx) => {
@@ -99,6 +105,7 @@ export async function queueEmail(
           status: "QUEUED",
           scheduledFor: new Date(Date.now() + UNDO_SECONDS * 1000),
           idempotencyKey,
+          ...(quoteId ? { attachments: [{ kind: "quote", quoteId }] } : {}),
           ...(original
             ? { inReplyTo: original.messageId, references: buildReferences(original.references, original.messageId), threadId: original.threadId }
             : {}),
@@ -161,6 +168,7 @@ const testSchema = z.object({
   body: z.string().max(20_000),
   templateId: z.string().min(1).nullable().optional(),
   leadId: z.string().min(1).nullable().optional(),
+  quoteId: z.string().min(1).nullable().optional(),
 });
 
 /**
@@ -203,11 +211,16 @@ export async function sendTestEmail(ws: string, input: z.infer<typeof testSchema
       bodyHtml: parts.html,
       status: "SENDING",
       attempts: 1,
+      ...(parsed.data.quoteId && lead ? { attachments: [{ kind: "quote", quoteId: parsed.data.quoteId }] } : {}),
     },
   });
 
   try {
-    const { messageId } = await getEmailProvider().send(outgoingFrom(record));
+    if (parsed.data.quoteId && !(lead && (await db.quote.findFirst({ where: { id: parsed.data.quoteId, leadId: lead.id }, select: { id: true } })))) {
+      throw new EmailSendError("The quote to attach wasn't found.");
+    }
+    const attachments = await renderAttachments(record.attachments);
+    const { messageId } = await getEmailProvider().send({ ...outgoingFrom(record), attachments });
     await db.emailMessage.update({ where: { id: record.id }, data: { status: "SENT", sentAt: new Date(), messageId, threadId: messageId } });
     revalidate(ws);
     return ok({ to });

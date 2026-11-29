@@ -17,6 +17,9 @@ export function createResendProvider(apiKey: string): EmailProvider {
           text: email.text,
           html: email.html,
           headers: email.headers,
+          ...(email.attachments?.length
+            ? { attachments: email.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64") })) }
+            : {}),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };

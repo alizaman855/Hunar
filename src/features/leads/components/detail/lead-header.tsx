@@ -2,12 +2,11 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, MessageSquare, NotebookPen, Package, Phone, Send } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquare, NotebookPen, PackagePlus, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { LeadStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { changeLeadStatus } from "@/features/leads/actions";
 import { LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL, type LoggableActivity } from "@/features/leads/constants";
 import type { LeadDetail, SequenceOption } from "@/features/leads/queries";
@@ -22,6 +21,7 @@ import { WhatsAppButton } from "@/features/leads/components/detail/whatsapp-butt
 import { LostReasonDialog } from "@/features/leads/components/lost-reason-dialog";
 import { FlagBadges, StatusBadge } from "@/features/leads/components/status-badge";
 import { AddDmTaskDialog } from "@/features/dm-tasks/components/add-dm-task-dialog";
+import { MarkSampleSentDialog } from "@/features/samples/components/sample-dialogs";
 
 type Props = {
   ws: string;
@@ -30,10 +30,11 @@ type Props = {
   sequences: SequenceOption[];
   activeSequenceName: string | null;
   dmTemplates: { id: string; name: string; body: string }[];
+  suppliers: { id: string; name: string }[];
   today: string;
 };
 
-export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, dmTemplates, today }: Props) {
+export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, dmTemplates, suppliers, today }: Props) {
   const saveField = useSaveField(ws, lead.id);
   const [status, setOptimisticStatus] = useOptimistic(lead.status);
   const [, startTransition] = useTransition();
@@ -123,8 +124,17 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, 
           businessName={lead.businessName}
           productInterest={lead.productInterest}
         />
-        <Soon label="Create quote" icon={<FileText className="size-4" />} phase={6} />
-        <Soon label="Mark sample sent" icon={<Package className="size-4" />} phase={6} />
+        <Button asChild size="sm" variant="outline">
+          <Link href={`/${ws}/quotes/new?leadId=${lead.id}`}>
+            <FileText className="size-4" /> Create quote
+          </Link>
+        </Button>
+        <MarkSampleSentDialog ws={ws} leadId={lead.id} productInterest={lead.productInterest} suppliers={suppliers} today={today} />
+        <Button asChild size="sm" variant="outline">
+          <Link href={`/${ws}/orders/new?leadId=${lead.id}`}>
+            <PackagePlus className="size-4" /> Create order
+          </Link>
+        </Button>
       </div>
 
       <LogActivityDialog ws={ws} leadId={lead.id} type={logType} onClose={() => setLogType(null)} />
@@ -141,20 +151,5 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, 
         Status: {LEAD_STATUS_LABEL[status]}
       </span>
     </div>
-  );
-}
-
-function Soon({ label, icon, phase }: { label: string; icon: React.ReactNode; phase: number }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span tabIndex={0}>
-          <Button size="sm" variant="outline" disabled>
-            {icon} {label}
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>Coming in phase {phase}</TooltipContent>
-    </Tooltip>
   );
 }

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { OrderStatusPill, QuoteStatusPill } from "@/features/sales/components/status-pills";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate, formatDateTime, formatUsd } from "@/lib/format";
@@ -106,14 +108,17 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
               <ul className="flex flex-col divide-y">
                 {lead.quotes.map((q) => (
                   <li key={q.id} className="flex items-center gap-2 py-3 text-sm">
-                    <span className="font-medium">{q.number}</span>
-                    <Badge variant="secondary">{title(q.status)}</Badge>
+                    <Link href={`/${ws}/quotes/${q.id}`} className="font-medium hover:text-gold hover:underline">
+                      {q.number}
+                    </Link>
+                    <QuoteStatusPill status={q.status} />
+                    <span className="text-xs text-muted-foreground">{formatDate(q.createdAt, tz)}</span>
                     <span className="ml-auto tabular-nums">{formatUsd(q.totalUsd)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>No quotes yet. The quote builder arrives in phase 6.</Empty>
+              <Empty>No quotes yet. Use “Create quote” above.</Empty>
             )}
           </TabsContent>
 
@@ -127,13 +132,14 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
                       {[s.courier, s.trackingNumber].filter(Boolean).join(" · ")}
                     </span>
                     <span className="ml-auto text-xs text-muted-foreground">
-                      {s.deliveredAt ? `Delivered ${formatDate(s.deliveredAt, tz)}` : s.sentAt ? `Sent ${formatDate(s.sentAt, tz)}` : "Not sent"}
+                      {s.deliveredAt ? `Delivered ${formatDate(s.deliveredAt, tz)}` : s.sentAt ? `Sent ${formatDate(s.sentAt, tz)} · in transit` : "Not sent"}
                     </span>
+                    {s.feedback && <p className="w-full text-xs whitespace-pre-wrap text-muted-foreground">Feedback: {s.feedback}</p>}
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>No samples yet. Sample tracking arrives in phase 6.</Empty>
+              <Empty>No samples yet. Use “Mark sample sent” above; delivery and feedback are on the Samples page.</Empty>
             )}
           </TabsContent>
 
@@ -142,14 +148,16 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
               <ul className="flex flex-col divide-y">
                 {lead.orders.map((o) => (
                   <li key={o.id} className="flex items-center gap-2 py-3 text-sm">
-                    <span className="font-medium">{o.number}</span>
-                    <Badge variant="secondary">{title(o.status)}</Badge>
+                    <Link href={`/${ws}/orders/${o.id}`} className="font-medium hover:text-gold hover:underline">
+                      {o.number}
+                    </Link>
+                    <OrderStatusPill status={o.status} />
                     <span className="ml-auto tabular-nums">{formatUsd(o.totalUsd)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>No orders yet. Order tracking arrives in phase 6.</Empty>
+              <Empty>No orders yet. Use “Create order” above, or create one from an accepted quote.</Empty>
             )}
           </TabsContent>
         </CardContent>
