@@ -82,7 +82,7 @@ export default async function SupplierPage({ params }: Props) {
             {s.products.length === 0 && (
               <TableRow>
                 <TableCell colSpan={9} className="h-24 text-center text-sm text-muted-foreground">
-                  No products yet.
+                  No products yet. Click “Add product” with its 50/100/300 pc prices to use it in orders and the margin calculator.
                 </TableCell>
               </TableRow>
             )}

@@ -201,7 +201,7 @@ function Editor(
 
 function Row({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("grid grid-cols-[7.5rem_1fr] items-start gap-2 py-1.5 sm:grid-cols-[9rem_1fr]", className)}>
+    <div className={cn("grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-2 py-1.5 break-words sm:grid-cols-[9rem_minmax(0,1fr)]", className)}>
       <dt className="pt-1 text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>

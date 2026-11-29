@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { getWorkspaceContext } from "@/server/auth/guards";
 import { isEmailConfigured, senderAddress } from "@/server/email";
 import { getSettings } from "@/server/settings";
+import { effectiveDailyLimit } from "@/lib/warmup";
 import { countSentToday } from "@/features/email/send";
 import { listEmailLog, LOG_STATUSES } from "@/features/email/queries";
 import { EmailLog } from "@/features/email/components/email-log";
@@ -31,7 +32,7 @@ export default async function EmailLogPage({ params, searchParams }: Props) {
     listEmailLog({ workspaceIds: scope.map((w) => w.id), status, kind }),
     countSentToday(settings.businessTimezone),
   ]);
-  const limitReached = sentToday >= settings.dailyEmailLimit;
+  const limitReached = sentToday >= effectiveDailyLimit(settings);
 
   return (
     <>
@@ -41,7 +42,7 @@ export default async function EmailLogPage({ params, searchParams }: Props) {
           <>
             {workspace ? `@${workspace.handle}` : "All workspaces"} · sending from {senderAddress()} ·{" "}
             <span className={cn("tabular-nums", limitReached && "font-medium text-destructive")}>
-              {sentToday} of {settings.dailyEmailLimit} sent today
+              {sentToday} of {effectiveDailyLimit(settings)} sent today
             </span>
             {!isEmailConfigured() && <span className="text-destructive"> · SMTP_PASS not set, sending disabled</span>}
           </>

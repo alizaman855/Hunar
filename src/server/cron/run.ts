@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { db } from "@/server/db";
+import { getSettings } from "@/server/settings";
 import { verifyCronRequest } from "@/server/cron/verify";
 
 export type CronJobName = "send-queue" | "run-sequences" | "poll-inbox";
@@ -20,8 +21,9 @@ export async function handleCron(req: Request, job: CronJobName, fn: (ctx: CronC
     return NextResponse.json({ error: "Unauthorized", reason: authResult.reason }, { status: 401 });
   }
 
-  // ?dryRun=1 plans/matches and reports, but sends and changes nothing (only this log row is written).
-  const dryRun = ["1", "true"].includes(new URL(req.url).searchParams.get("dryRun") ?? "");
+  // Dry run (?dryRun=1, or the switch on the Settings page) plans/matches and reports, but sends
+  // and changes nothing (only this log row is written).
+  const dryRun = ["1", "true"].includes(new URL(req.url).searchParams.get("dryRun") ?? "") || (await getSettings()).dryRun;
   const run = await db.cronRun.create({ data: { job } });
   try {
     const summary = await fn({ dryRun });

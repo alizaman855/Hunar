@@ -87,7 +87,7 @@ export default async function TemplatesPage({ params, searchParams }: Props) {
             {templates.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center text-sm text-muted-foreground">
-                  {archived ? "No archived templates." : "No templates yet."}
+                  {archived ? "No archived templates. Archive one from its editor to hide it from pickers." : "No templates yet. Click “New template”, or run npm run db:seed for the starter set."}
                 </TableCell>
               </TableRow>
             )}

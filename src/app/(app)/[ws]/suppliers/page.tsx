@@ -54,7 +54,7 @@ export default async function SuppliersPage({ params }: Props) {
               {suppliers.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
-                    No suppliers yet.
+                    No suppliers yet. Click “New supplier”, then add its products and prices.
                   </TableCell>
                 </TableRow>
               )}

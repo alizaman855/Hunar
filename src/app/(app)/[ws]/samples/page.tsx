@@ -78,7 +78,7 @@ export default async function SamplesPage({ params, searchParams }: Props) {
             {samples.length === 0 && (
               <TableRow>
                 <TableCell colSpan={9} className="h-24 text-center text-sm text-muted-foreground">
-                  {inTransit ? "No samples in transit." : "No samples yet."}
+                  {inTransit ? "No samples in transit. Delivered samples are under All." : "No samples yet. Use “Mark sample sent” on a lead page."}
                 </TableCell>
               </TableRow>
             )}

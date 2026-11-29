@@ -143,7 +143,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
           <Alert>
             <AlertTitle>Daily limit reached</AlertTitle>
             <AlertDescription>
-              {ctx.sentToday} of {ctx.dailyLimit} emails sent today. Sending is blocked until tomorrow (or raise dailyEmailLimit).
+              {ctx.sentToday} of {ctx.dailyLimit} emails sent today. Sending is blocked until tomorrow (or raise the limit in Settings).
             </AlertDescription>
           </Alert>
         )}

@@ -9,6 +9,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { recipientTimezone } from "@/lib/timezones";
 import { requireWorkspace } from "@/server/auth/guards";
 import { getSettings } from "@/server/settings";
+import { effectiveDailyLimit } from "@/lib/warmup";
 import { getSequenceDetail, type EnrollmentRow } from "@/features/sequences/queries";
 import { ENROLLMENT_STATUS_CLASS, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
 import { EnrollmentControls } from "@/features/sequences/components/enrollment-controls";
@@ -79,7 +80,7 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
           </ol>
           <p className="mt-3 text-xs text-muted-foreground">
             Emails go out {settings.sendWindowStartHour}:00–{settings.sendWindowEndHour}:00 in each lead&apos;s timezone, {settings.minGapMinutes}–
-            {settings.maxGapMinutes} min apart, within the daily limit of {settings.dailyEmailLimit}. One step per lead per run; a late step
+            {settings.maxGapMinutes} min apart, within the daily limit of {effectiveDailyLimit(settings)}. One step per lead per run; a late step
             never causes a burst. Follow-ups reply in the same Gmail thread.
           </p>
         </CardContent>

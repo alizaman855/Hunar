@@ -2,9 +2,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { passwordMatches, safeNextPath } from "@/lib/session";
+import { safeNextPath } from "@/lib/session";
 import { env } from "@/server/env";
 import { endSession, startSession } from "@/server/auth/session";
+import { checkLoginPassword } from "@/server/auth/password";
 
 export type LoginState = { error?: string };
 
@@ -27,7 +28,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   }
 
   const password = String(formData.get("password") ?? "");
-  if (!(await passwordMatches(password, e.ADMIN_PASSWORD))) {
+  if (!(await checkLoginPassword(password))) {
     const expired = record && record.until !== 0 && record.until <= Date.now();
     const count = (expired ? 0 : (record?.count ?? 0)) + 1;
     failures.set(client, { count, until: count >= MAX_FAILURES ? Date.now() + LOCKOUT_MS : 0 });

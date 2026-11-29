@@ -145,7 +145,7 @@ export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
               onSave={save("firstContactAt")}
               display={lead.firstContactAt ? formatDate(lead.firstContactAt, tz) : undefined}
             />
-            <div className="grid grid-cols-[7.5rem_1fr] gap-2 py-1.5 sm:grid-cols-[9rem_1fr]">
+            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 py-1.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
               <dt className="pt-1 text-xs font-medium text-muted-foreground">Last contact</dt>
               <dd className="px-1 py-0.5 text-sm">{formatDate(lead.lastContactAt, tz)}</dd>
             </div>

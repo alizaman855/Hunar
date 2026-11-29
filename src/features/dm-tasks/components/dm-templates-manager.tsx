@@ -36,7 +36,7 @@ export function DmTemplatesManager({ ws, templates, sampleVars }: { ws: string; 
       </div>
       {templates.length === 0 && (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">No DM templates yet.</CardContent>
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">No DM templates yet. Click “New DM template” and use {"{{contactPerson}}"} and the other variables.</CardContent>
         </Card>
       )}
       {templates.map((t) => (

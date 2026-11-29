@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, sessionKeysFromEnv, verifySessionToken } from "@/lib/session";
+import { readSessionToken, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, sessionKeysFromEnv, verifySessionToken } from "@/lib/session";
 
 type CookieOpts = { httpOnly?: boolean; sameSite?: string; secure?: boolean; path?: string; maxAge?: number };
 const jar = new Map<string, { value: string; opts: CookieOpts }>();
@@ -13,6 +13,10 @@ vi.mock("next/headers", () => ({
   }),
   headers: async () => new Headers({ "x-forwarded-for": clientIp }),
 }));
+
+// Login reads the Settings row (password set on the Settings page, session epoch).
+const settings = { passwordHash: null as string | null, sessionEpoch: 0 };
+vi.mock("@/server/settings", () => ({ getSettings: async () => settings }));
 
 Object.assign(process.env, {
   DATABASE_URL: "postgresql://x@localhost/x",
@@ -72,6 +76,21 @@ describe("loginAction", () => {
     expect(locked.error).toMatch(/Too many attempts/);
     expect(jar.has(SESSION_COOKIE)).toBe(false);
   }, 15_000);
+
+  it("uses the password set on the Settings page instead of ADMIN_PASSWORD, and stamps the epoch", async () => {
+    const { hashPassword } = await import("@/server/auth/password");
+    settings.passwordHash = await hashPassword("a new password!");
+    settings.sessionEpoch = 2;
+    try {
+      expect((await loginAction({}, form("correct horse battery"))).error).toBe("Wrong password.");
+      clientIp = "10.9.9.9";
+      expect(await redirectTarget(loginAction({}, form("a new password!")))).toBe("/");
+      expect(await readSessionToken(jar.get(SESSION_COOKIE)!.value, sessionKeysFromEnv())).toEqual({ epoch: 2 });
+    } finally {
+      settings.passwordHash = null;
+      settings.sessionEpoch = 0;
+    }
+  });
 
   it("sign out deletes the cookie and redirects to /login", async () => {
     await redirectTarget(loginAction({}, form("correct horse battery")));

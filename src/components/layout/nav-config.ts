@@ -62,6 +62,3 @@ export const NAV: NavGroup[] = [
     items: [{ label: "Settings", href: "/settings", icon: Settings }],
   },
 ];
-
-/** Every section reachable from the nav, for the placeholder route. */
-export const NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items);

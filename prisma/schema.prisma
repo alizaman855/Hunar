@@ -588,6 +588,10 @@ model Settings {
   unsubscribeText       String    @default("Not relevant? Just reply \"stop\" and I won't email again.")
   usdToPkrRate          Decimal   @default(280) @db.Decimal(10, 4)
   businessTimezone      String    @default("Asia/Karachi") // defines "today" for counters
+  dryRun                Boolean   @default(false) // background jobs plan and report only (Settings page)
+  businessWhatsapp      String? // printed on quote PDFs
+  passwordHash          String? // set from Settings → overrides ADMIN_PASSWORD (scrypt)
+  sessionEpoch          Int       @default(0) // bumped on password change → signs out other sessions
   updatedAt             DateTime  @updatedAt
 }
 

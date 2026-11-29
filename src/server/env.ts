@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * Server environment, validated once on first access.
- * Variables for features not built yet are optional; each phase tightens its own.
+ * Only the database, ADMIN_PASSWORD and SESSION_SECRET are required; the rest switch features on.
  */
 const optional = z
   .string()
@@ -27,22 +27,16 @@ const schema = z.object({
   QSTASH_CURRENT_SIGNING_KEY: optional,
   QSTASH_NEXT_SIGNING_KEY: optional,
 
-  // Email (phase 3–4)
+  // Email
   SMTP_USER: optional,
   SMTP_PASS: optional,
   RESEND_API_KEY: optional,
   EMAIL_PROVIDER: z.enum(["smtp", "resend"]).default("smtp"),
 
-  // AI (phase 5)
+  // AI helpers (optional)
   AI_PROVIDER: z.enum(["anthropic", "openai"]).default("anthropic"),
   AI_API_KEY: optional,
   AI_MODEL: optional,
-
-  // Shown on quote PDFs (phase 6), e.g. "+92 300 1234567"
-  BUSINESS_WHATSAPP: optional,
-
-  // Storage (phase 6–7)
-  BLOB_READ_WRITE_TOKEN: optional,
 });
 
 export type Env = z.infer<typeof schema>;

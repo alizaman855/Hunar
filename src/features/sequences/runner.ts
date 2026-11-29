@@ -3,6 +3,7 @@ import type { LeadStatus, Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { senderAddress } from "@/server/email";
 import { getSettings } from "@/server/settings";
+import { effectiveDailyLimit } from "@/lib/warmup";
 import { recipientTimezone } from "@/lib/timezones";
 import { dueStep } from "@/server/outreach/sequence-timing";
 import { buildReferences, inSendingWindow, nextSendSlot, nextWindowStart, randomGapMs, replySubject } from "@/server/outreach/window";
@@ -59,13 +60,14 @@ type RunOptions = { now?: Date; dryRun?: boolean; batchSize?: number; random?: (
  * Processes due sequence enrollments. Each enrollment advances by at most ONE step
  * per run (see sequence-timing.ts); email steps are queued with random 2–6 min gaps
  * and sent by the send-queue job, which also advances the enrollment from the real
- * send time. DM steps create a DmTask and wait until it's marked sent (phase 5).
+ * send time. DM steps create a DmTask and wait until it's marked sent or skipped on the DM tasks page.
  */
 export async function runSequences(opts: RunOptions = {}): Promise<RunSummary> {
   const now = opts.now ?? new Date();
   const dryRun = Boolean(opts.dryRun);
   const random = opts.random ?? Math.random;
   const settings = await getSettings();
+  const dailyLimit = effectiveDailyLimit(settings, now);
 
   const enrollments = await db.sequenceEnrollment.findMany({
     where: { status: "ACTIVE", nextRunAt: { lte: now } },
@@ -162,7 +164,7 @@ export async function runSequences(opts: RunOptions = {}): Promise<RunSummary> {
           db.dmTask.create({
             data: { workspaceId: lead.workspaceId, leadId: lead.id, enrollmentId: e.id, sequenceStepId: step.id, dueAt: now, message },
           }),
-          // Waits for "Mark as sent" on the DM task (phase 5) to advance.
+          // Waits for "Mark as sent" on the DM task to advance.
           db.sequenceEnrollment.update({ where: { id: e.id }, data: { nextRunAt: null } }),
         ]);
       }
@@ -189,9 +191,9 @@ export async function runSequences(opts: RunOptions = {}): Promise<RunSummary> {
       continue;
     }
 
-    if (sentToday >= settings.dailyEmailLimit) {
+    if (sentToday >= dailyLimit) {
       summary.dailyLimitReached = true;
-      note("daily-limit", `${sentToday} of ${settings.dailyEmailLimit} sent today — waits for tomorrow`);
+      note("daily-limit", `${sentToday} of ${dailyLimit} sent today — waits for tomorrow`);
       continue; // stays due; picked up on a later run
     }
 
@@ -223,7 +225,7 @@ export async function runSequences(opts: RunOptions = {}): Promise<RunSummary> {
 
     try {
       await db.$transaction(async (tx) => {
-        await reserveDailySlot(tx, settings.businessTimezone, settings.dailyEmailLimit);
+        await reserveDailySlot(tx, settings.businessTimezone, dailyLimit);
         await tx.emailMessage.create({
           data: {
             leadId: lead.id,
@@ -256,7 +258,7 @@ export async function runSequences(opts: RunOptions = {}): Promise<RunSummary> {
       if (error instanceof DailyLimitError) {
         summary.dailyLimitReached = true;
         note("daily-limit", error.message);
-        sentToday = settings.dailyEmailLimit;
+        sentToday = dailyLimit;
         continue;
       }
       throw error;

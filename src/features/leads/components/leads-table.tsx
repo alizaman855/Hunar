@@ -335,7 +335,7 @@ export function LeadsTable({ ws, leads, sequences, aiEnabled, tz, dueBefore }: P
                     ? "No leads yet. Add one or import your tracker."
                     : hasActiveFilters(filters)
                       ? "No leads match these filters."
-                      : "No leads."}
+                      : "No leads in this view. Clear the filters or add a lead."}
                 </TableCell>
               </TableRow>
             )}

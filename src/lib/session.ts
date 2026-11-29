@@ -2,9 +2,11 @@
  * Single-password session tokens, signed with HMAC-SHA256 via Web Crypto so the same
  * code runs in middleware (edge runtime) and on the server (Node).
  *
- * Token: `v1.<expiresAtMs>.<base64url signature>`
- * The signing key mixes SESSION_SECRET with ADMIN_PASSWORD, so changing the password
- * invalidates every existing session.
+ * Token: `v2.<expiresAtMs>.<epoch>.<base64url signature>`
+ * The signing key mixes SESSION_SECRET with ADMIN_PASSWORD, so changing either in .env
+ * invalidates every existing session. `epoch` is Settings.sessionEpoch at login: the
+ * server (not the edge middleware, which can't read the database) also requires it to
+ * match, so changing the password on the Settings page signs out every other session.
  */
 
 export const SESSION_COOKIE = "hunar_session";
@@ -41,23 +43,30 @@ async function sign(payload: string, keys: SessionKeys): Promise<string> {
   return toBase64Url(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
 }
 
-export async function createSessionToken(keys: SessionKeys, now: number = Date.now()): Promise<string> {
-  const payload = `v1.${now + SESSION_MAX_AGE_SECONDS * 1000}`;
+export async function createSessionToken(keys: SessionKeys, now: number = Date.now(), epoch = 0): Promise<string> {
+  const payload = `v2.${now + SESSION_MAX_AGE_SECONDS * 1000}.${epoch}`;
   return `${payload}.${await sign(payload, keys)}`;
 }
 
-export async function verifySessionToken(
+/** The token's epoch when its signature and expiry are valid; otherwise null. */
+export async function readSessionToken(
   token: string | undefined | null,
   keys: SessionKeys,
   now: number = Date.now(),
-): Promise<boolean> {
-  if (!token || !keys.secret || !keys.password) return false;
+): Promise<{ epoch: number } | null> {
+  if (!token || !keys.secret || !keys.password) return null;
   const parts = token.split(".");
-  if (parts.length !== 3 || parts[0] !== "v1") return false;
+  if (parts.length !== 4 || parts[0] !== "v2") return null;
   const expiresAt = Number(parts[1]);
-  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now) return false;
-  const expected = await sign(`v1.${parts[1]}`, keys);
-  return safeEqual(parts[2]!, expected);
+  const epoch = Number(parts[2]);
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now || !Number.isSafeInteger(epoch) || epoch < 0) return null;
+  const expected = await sign(`v2.${parts[1]}.${parts[2]}`, keys);
+  return safeEqual(parts[3]!, expected) ? { epoch } : null;
+}
+
+/** Signature + expiry only (used by the edge middleware). */
+export async function verifySessionToken(token: string | undefined | null, keys: SessionKeys, now: number = Date.now()): Promise<boolean> {
+  return (await readSessionToken(token, keys, now)) !== null;
 }
 
 /** Compares a submitted password to ADMIN_PASSWORD without leaking length or prefix timing. */

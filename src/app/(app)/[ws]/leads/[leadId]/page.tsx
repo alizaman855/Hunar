@@ -49,7 +49,7 @@ export default async function LeadDetailPage({ params }: Props) {
         suppliers={suppliers}
         today={toDateInputValue(new Date(), tz)}
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <LeadFields ws={ws} lead={lead} tz={tz} aiEnabled={aiEnabled} />
         <LeadRelated ws={ws} lead={lead} tz={tz} emailCtx={emailCtx} aiEnabled={aiEnabled} />
       </div>

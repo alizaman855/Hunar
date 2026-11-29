@@ -302,7 +302,7 @@ export type EnrollResult = {
 };
 
 /**
- * Enrolls leads in a sequence. Step 0 is due immediately; the phase 4 runner sends one
+ * Enrolls leads in a sequence. Step 0 is due immediately; the sequence runner sends one
  * step per enrollment per run and times each later step from the previous actual send
  * (see sequence-timing.ts), so enrolling now can't cause a burst when the runner starts. Skips do-not-contact, suppressed, already-enrolled
  * leads, and leads without an email when the first step is an email.

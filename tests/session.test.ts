@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createSessionToken,
   passwordMatches,
+  readSessionToken,
   safeNextPath,
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS,
@@ -15,8 +16,19 @@ const KEYS = { secret: "s".repeat(40), password: "correct horse battery" };
 describe("session tokens", () => {
   it("round-trips a valid token", async () => {
     const token = await createSessionToken(KEYS);
-    expect(token).toMatch(/^v1\.\d+\.[A-Za-z0-9_-]+$/);
+    expect(token).toMatch(/^v2\.\d+\.0\.[A-Za-z0-9_-]+$/);
     expect(await verifySessionToken(token, KEYS)).toBe(true);
+  });
+
+  it("carries the session epoch, which can't be altered", async () => {
+    const token = await createSessionToken(KEYS, Date.now(), 3);
+    expect(await readSessionToken(token, KEYS)).toEqual({ epoch: 3 });
+    const [v, exp, , sig] = token.split(".");
+    expect(await readSessionToken(`${v}.${exp}.4.${sig}`, KEYS)).toBeNull();
+  });
+
+  it("rejects old v1 tokens", async () => {
+    expect(await verifySessionToken("v1.99999999999999.abc", KEYS)).toBe(false);
   });
 
   it("expires after 30 days", async () => {
@@ -28,9 +40,9 @@ describe("session tokens", () => {
 
   it("rejects tampered tokens", async () => {
     const token = await createSessionToken(KEYS);
-    const [v, exp, sig] = token.split(".");
-    expect(await verifySessionToken(`${v}.${Number(exp) + 1_000_000}.${sig}`, KEYS)).toBe(false); // extended expiry
-    expect(await verifySessionToken(`${v}.${exp}.${sig!.slice(0, -2)}xx`, KEYS)).toBe(false);
+    const [v, exp, epoch, sig] = token.split(".");
+    expect(await verifySessionToken(`${v}.${Number(exp) + 1_000_000}.${epoch}.${sig}`, KEYS)).toBe(false); // extended expiry
+    expect(await verifySessionToken(`${v}.${exp}.${epoch}.${sig!.slice(0, -2)}xx`, KEYS)).toBe(false);
     expect(await verifySessionToken("garbage", KEYS)).toBe(false);
     expect(await verifySessionToken("", KEYS)).toBe(false);
     expect(await verifySessionToken(undefined, KEYS)).toBe(false);
@@ -98,7 +110,7 @@ describe("middleware", () => {
   });
 
   it("rejects a forged cookie", async () => {
-    const res = await middleware(req("/thehunar-pk/leads", "v1.99999999999999.forged"));
+    const res = await middleware(req("/thehunar-pk/leads", "v2.99999999999999.0.forged"));
     expect(res.status).toBe(307);
   });
 

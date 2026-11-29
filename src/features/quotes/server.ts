@@ -2,7 +2,6 @@ import "server-only";
 import { notFound } from "next/navigation";
 import type { Prisma, Quote } from "@prisma/client";
 import { db } from "@/server/db";
-import { env } from "@/server/env";
 import { senderAddress } from "@/server/email";
 import { getSettings } from "@/server/settings";
 import { formatDate } from "@/lib/format";
@@ -44,7 +43,8 @@ export async function quotePdf(quoteId: string, workspaceId?: string): Promise<{
     include: { lead: { include: { workspace: true } } },
   });
   if (!q) return null;
-  const tz = (await getSettings()).businessTimezone;
+  const settings = await getSettings();
+  const tz = settings.businessTimezone;
   const ws = q.lead.workspace;
   const bytes = await buildQuotePdf({
     number: q.number,
@@ -57,7 +57,7 @@ export async function quotePdf(quoteId: string, workspaceId?: string): Promise<{
       name: ws.fromName,
       tagline: ws.defaultSignature?.split("\n")[1]?.trim() || null,
       email: senderAddress(),
-      whatsapp: env().BUSINESS_WHATSAPP ?? null,
+      whatsapp: settings.businessWhatsapp,
       instagram: `instagram.com/${ws.handle}`,
     },
     lead: {

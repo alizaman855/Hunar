@@ -64,7 +64,7 @@ export default async function SequencesPage({ params }: Props) {
             </Card>
           );
         })}
-        {sequences.length === 0 && <p className="text-sm text-muted-foreground">No sequences in this workspace.</p>}
+        {sequences.length === 0 && <p className="text-sm text-muted-foreground">No sequences in this workspace yet. Run <code>npm run db:seed</code> to add the default 4-step sequence.</p>}
       </div>
     </>
   );

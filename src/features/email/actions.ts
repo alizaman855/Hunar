@@ -9,6 +9,7 @@ import { requireWorkspace } from "@/server/auth/guards";
 import { getEmailProvider, senderAddress } from "@/server/email";
 import { EmailSendError } from "@/server/email/provider";
 import { getSettings } from "@/server/settings";
+import { effectiveDailyLimit } from "@/lib/warmup";
 import { buildReferences } from "@/server/outreach/window";
 import { buildEmailParts, renderTemplate } from "@/features/email/render";
 import {
@@ -89,7 +90,7 @@ export async function queueEmail(
 
   try {
     const message = await db.$transaction(async (tx) => {
-      await reserveDailySlot(tx, settings.businessTimezone, settings.dailyEmailLimit);
+      await reserveDailySlot(tx, settings.businessTimezone, effectiveDailyLimit(settings));
       return tx.emailMessage.create({
         data: {
           leadId: lead.id,

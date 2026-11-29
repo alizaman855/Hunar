@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { getEmailProvider, isEmailConfigured, senderAddress } from "@/server/email";
 import { EmailSendError, type OutgoingEmail } from "@/server/email/provider";
 import { getSettings } from "@/server/settings";
+import { effectiveDailyLimit } from "@/lib/warmup";
 import { FIRST_FOLLOW_UP_DAYS } from "@/features/leads/constants";
 import { suppressionLookup } from "@/features/leads/dedupe";
 import { applyStatusChange } from "@/features/leads/status";
@@ -32,7 +33,7 @@ export async function renderAttachments(json: unknown): Promise<NonNullable<Outg
 /** Seconds between "Send" and the email actually going out (the Undo window). */
 export const UNDO_SECONDS = 10;
 
-/** Outreach emails counted against dailyEmailLimit today (tests excluded). */
+/** Outreach emails counted against the daily limit today (tests excluded). */
 export async function countSentToday(tz: string, client: Prisma.TransactionClient = db): Promise<number> {
   return client.emailMessage.count({
     where: {
@@ -92,7 +93,7 @@ export async function getSendContext(workspace: Workspace, lead: LeadForVars & {
     fromAddress: senderAddress(),
     unsubscribeText: settings.unsubscribeText,
     sentToday,
-    dailyLimit: settings.dailyEmailLimit,
+    dailyLimit: effectiveDailyLimit(settings),
     configured: isEmailConfigured(),
     undoSeconds: UNDO_SECONDS,
   };

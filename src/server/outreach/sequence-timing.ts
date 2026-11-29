@@ -1,7 +1,7 @@
 import { addDays } from "@/lib/dates";
 
 /**
- * Sequence step timing. Pure, no I/O: the phase 4 runner and the enroll action
+ * Sequence step timing. Pure, no I/O: the sequence runner and the enroll action
  * both use it, and tests/sequence-timing.test.ts covers it.
  *
  * Rules:
