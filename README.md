@@ -6,7 +6,7 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
 PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
-> Status: **Phase 7**: content planner, on top of quotes/samples/orders/suppliers (phase 6), DM tasks
+> Status: **Phase 8**: dashboard, and the content planner (phase 7), on top of quotes/samples/orders/suppliers (phase 6), DM tasks
 > and AI helpers (phase 5) and sequences, reply detection and the local worker (phase 4).
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
 
@@ -178,6 +178,22 @@ already further along keeps its status. A Lost lead moves back into the pipeline
 - **No delete**: orders can only be cancelled (leads with orders can't be deleted either).
 - Orders page: filter by All / Open / each status; shows total, profit + margin and outstanding per order,
   with totals (excluding cancelled orders).
+
+## Dashboard
+
+Per workspace and for All. Every number is counted or summed in Postgres (`count`, `groupBy`, and SQL
+`GROUP BY` for the per-day series and for order profit from the JSON line items), so it stays fast as data grows.
+
+- **Today**: follow-ups due (not Lost/Order/do-not-contact), DM tasks due, new replies waiting, samples in
+  transit, orders due within 7 days (or overdue), posts planned today. Each item links to its lead,
+  order, DM tasks or the content week.
+- **KPIs**: total leads, messaged (first contact made), replied (status Replied or later, or any inbound
+  email), reply rate (replied ÷ messaged), quoted (leads with a quote), samples, orders, order value,
+  profit (at each order's frozen rate) and outstanding payments. Cancelled orders are excluded.
+- **Pipeline by status**: where every lead is now; click a row to open the leads table filtered by it.
+- **Charts**: emails sent per day (30 days, test emails excluded), replies per week (12 weeks), DMs per
+  day (30 days), leads by country (top 8 + Other). Days and weeks are in `Settings.businessTimezone`.
+  Hover a bar for its value; "Show table" lists every value.
 
 ## Content planner
 
