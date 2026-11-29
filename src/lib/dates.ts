@@ -21,12 +21,17 @@ export function tzOffsetMs(instant: number, tz: string): number {
   return asUtc - Math.floor(instant / 1000) * 1000;
 }
 
-/** The instant of 00:00 on a calendar date in `tz`. */
-export function zonedMidnight({ y, m, d }: CalendarDate, tz: string): Date {
-  const guess = Date.UTC(y, m - 1, d);
+/** The instant of `hour`:00 local time on a calendar date in `tz` (DST-correct). */
+export function zonedDateTime({ y, m, d }: CalendarDate, hour: number, tz: string): Date {
+  const guess = Date.UTC(y, m - 1, d, hour);
   const first = guess - tzOffsetMs(guess, tz);
   // Re-check once in case a DST transition sits between guess and result.
   return new Date(guess - tzOffsetMs(first, tz));
+}
+
+/** The instant of 00:00 on a calendar date in `tz`. */
+export function zonedMidnight(date: CalendarDate, tz: string): Date {
+  return zonedDateTime(date, 0, tz);
 }
 
 /** Calendar date of an instant as seen in `tz`. */

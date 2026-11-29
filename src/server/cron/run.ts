@@ -7,25 +7,29 @@ import { verifyCronRequest } from "@/server/cron/verify";
 export type CronJobName = "send-queue" | "run-sequences" | "poll-inbox";
 export type CronSummary = Record<string, unknown>;
 
+export type CronContext = { dryRun: boolean };
+
 /**
  * Shared wrapper for /api/cron/* routes: authenticates, records a CronRun row,
  * and turns thrown errors into a 500 that QStash will retry.
  */
-export async function handleCron(req: Request, job: CronJobName, fn: () => Promise<CronSummary>) {
+export async function handleCron(req: Request, job: CronJobName, fn: (ctx: CronContext) => Promise<CronSummary>) {
   const body = await req.text();
   const authResult = await verifyCronRequest(req, body);
   if (!authResult.ok) {
     return NextResponse.json({ error: "Unauthorized", reason: authResult.reason }, { status: 401 });
   }
 
+  // ?dryRun=1 plans/matches and reports, but sends and changes nothing (only this log row is written).
+  const dryRun = ["1", "true"].includes(new URL(req.url).searchParams.get("dryRun") ?? "");
   const run = await db.cronRun.create({ data: { job } });
   try {
-    const summary = await fn();
+    const summary = await fn({ dryRun });
     await db.cronRun.update({
       where: { id: run.id },
       data: { finishedAt: new Date(), ok: true, summary: summary as Prisma.InputJsonObject },
     });
-    return NextResponse.json({ ok: true, job, via: authResult.via, ...summary });
+    return NextResponse.json({ ok: true, job, via: authResult.via, dryRun, ...summary });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await db.cronRun.update({

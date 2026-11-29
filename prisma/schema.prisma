@@ -352,6 +352,8 @@ model EmailMessage {
   idempotencyKey String?        @unique // one compose = one email, even on double-click
   isTest         Boolean        @default(false) // "send test to myself"; excluded from daily limit
   inReplyTo      String?
+  references     String?        @db.Text // space-separated Message-IDs of the thread so far
+  readAt         DateTime? // inbound: handled in the CRM (Gmail flags are never touched)
   threadId       String? // Gmail X-GM-THRID, or root Message-ID
   attachments    Json? // [{ kind: "quote", quoteId }]
   status         EmailStatus
@@ -375,6 +377,7 @@ model EmailMessage {
   @@index([direction, leadId])
   @@index([leadId, createdAt])
   @@index([workspaceId, createdAt])
+  @@index([direction, readAt])
   @@index([threadId])
 }
 

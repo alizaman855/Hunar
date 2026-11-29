@@ -24,7 +24,8 @@ const run = (cmd) =>
   new Promise((resolve) => spawn(cmd, { stdio: "inherit", shell: true, env }).on("exit", (c) => resolve(c ?? 1)));
 
 let code = await run("npx prisma migrate deploy");
-if (code === 0) code = await run("npx vitest run tests/integration");
+// Files share one database, so run them one at a time.
+if (code === 0) code = await run("npx vitest run tests/integration --no-file-parallelism");
 
 await server.stop();
 await db.close();

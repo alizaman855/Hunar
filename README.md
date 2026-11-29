@@ -6,7 +6,7 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
 PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
-> Status: **Phase 3**: email templates, one-off sending with Undo, email log.
+> Status: **Phase 4**: sequences with automatic follow-ups, reply/bounce/opt-out detection, local worker.
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
 
 ## Local setup
@@ -16,8 +16,11 @@ npm install                     # also runs `prisma generate`
 cp .env.example .env            # fill in the values below
 npm run db:migrate              # applies migrations to DIRECT_URL
 npm run db:seed                 # 3 workspaces, 4 templates each, default sequence (idempotent)
-npm run dev                     # http://localhost:3000
+npm run start:all               # dev server + background worker (http://localhost:3000)
 ```
+
+`npm run dev` runs only the web app. Use `start:all` when you want sequences to send and
+replies to be detected.
 
 Use a single `.env` file (Prisma CLI and Next.js both read it).
 
@@ -39,6 +42,72 @@ signed, `httpOnly` session cookie valid for 30 days (HMAC-SHA256, `src/lib/sessi
 Middleware protects every page except `/login`; `/api/cron/*` is excluded and authenticates with
 QStash signatures / `CRON_SECRET` instead. Server code re-checks the cookie (`requireUser`) on
 every request. After 5 wrong passwords the login locks for a minute.
+
+## Running locally: the worker
+
+QStash can't reach `localhost`, so `scripts/worker.mjs` calls the cron routes on a timer
+with `CRON_SECRET`:
+
+| Job | Every | What it does |
+| --- | --- | --- |
+| `send-queue` | 2 min | Sends queued emails whose time has come (sequence steps, leftover one-off sends) |
+| `poll-inbox` | 5 min | Reads new Gmail inbox mail (read-only) and records replies, opt-outs, bounces |
+| `run-sequences` | 15 min | Moves each due enrollment forward one step (queues an email or creates a DM task) |
+
+```bash
+npm run start:all       # web + worker (one command)
+npm run worker          # worker only, against an already running server
+npm run start:all:dry   # web + worker in DRY-RUN mode
+npm run worker:dry
+```
+
+**Dry run** (`--dry-run`, or `?dryRun=1` on a cron route): the jobs plan, match and report
+what they *would* do (which lead gets which step and when, how each inbox email is classified),
+but nothing is sent and nothing changes except the `CronRun` log row. The inbox cursor
+doesn't move either.
+
+## Sequences
+
+- Enroll from a lead page (**Enroll in sequence**) or in bulk from the leads table.
+- **Timing:** step 1 is due when the lead is enrolled. Each later step is due `delayDays` after the
+  previous email was actually sent. Each run moves an enrollment forward at most one step, so a
+  late or stopped worker never sends a burst of overdue emails.
+- **Sending rules:** emails go out within `Settings.sendWindowStartHour`–`sendWindowEndHour` in
+  the lead's timezone. That's the lead's `timezone`, otherwise the main timezone of its country,
+  otherwise UTC. Emails are spaced `minGapMinutes`–`maxGapMinutes` (2–6) apart at random and share
+  `dailyEmailLimit` with one-off sends.
+- **Threading:** follow-ups reply in the same Gmail thread: subject `Re: <first subject>`, plus
+  `In-Reply-To` and `References` headers.
+- **Stops and pauses:** an enrollment stops by itself when the lead replies, is marked do not
+  contact, is suppressed, bounces, has no email, or moves to Replied/Quoted/Sample sent/Order/Lost.
+  It pauses, with the reason shown, when the template can't render (for example an empty
+  `{{personalLine}}`) or when Gmail rejects the send.
+- **DM_TASK steps** create a DM task. The enrollment waits until the task is marked sent (DM tasks
+  page, Phase 5).
+- The sequence page lists enrolled leads with their current step and next send time, and has
+  Pause, Resume and Stop. Resume keeps the real gap after the last send.
+
+## Reply detection (Gmail IMAP)
+
+Uses the same `SMTP_USER` and App password. INBOX is opened read-only and messages are fetched
+with `BODY.PEEK`, so Gmail messages are never marked read, moved or changed. The first poll looks
+back 14 days. After that, a UID cursor (`InboxCursor`) picks up only new mail.
+
+- **Matching:** an email's `In-Reply-To`/`References` are matched against Message-IDs we sent.
+  If that fails, the sender address is matched against lead emails.
+- **Reply:** the email is saved on the lead, an `EMAIL_REPLY` activity is logged, Not contacted
+  or Messaged becomes Replied, sequences stop (unsent steps are cancelled), and the reply shows in
+  the 🔔 menu, on the dashboard ("Replies waiting") and as a banner on the lead page until you
+  click *Mark as handled*.
+- **Opt-out wording** ("stop", "unsubscribe", "remove me", "not interested", "no thanks"; only in
+  the reply's own text, not the quoted original): the address is added to Suppression, the lead is
+  marked Do not contact, and all queued mail is cancelled.
+- **Bounces** (mailer-daemon/postmaster, delivery reports): the original email becomes `BOUNCED`,
+  the lead is flagged as bounced, and its sequence stops.
+- **Out-of-office replies** are saved on the lead but don't change anything.
+- **Unmatched personal emails** go to **Outreach → Unassigned inbox**, with *Link to lead*,
+  *Create lead* and *Dismiss*. Newsletters, notifications (`List-Id`/`List-Unsubscribe`,
+  `noreply@`…) and our own sent mail are ignored.
 
 ## Cron (Vercel Hobby + Upstash QStash)
 
@@ -62,7 +131,7 @@ npm run qstash:schedules
 npm run qstash:schedules -- --list
 ```
 
-The handlers are stubs until phases 3–4, so registering the schedules can wait until then.
+This is only needed once the app is deployed. Locally, the worker does the same job.
 
 ## Scripts
 

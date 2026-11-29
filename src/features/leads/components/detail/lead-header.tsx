@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/u
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { changeLeadStatus } from "@/features/leads/actions";
 import { LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL, type LoggableActivity } from "@/features/leads/constants";
-import type { LeadDetail } from "@/features/leads/queries";
+import type { LeadDetail, SequenceOption } from "@/features/leads/queries";
+import { EnrollDialog } from "@/features/sequences/components/enroll-dialog";
 import type { SendContext } from "@/features/email/send";
 import { ComposeEmailDialog } from "@/features/email/components/compose-email-dialog";
 import { countryFlag } from "@/lib/countries";
@@ -21,9 +22,15 @@ import { WhatsAppButton } from "@/features/leads/components/detail/whatsapp-butt
 import { LostReasonDialog } from "@/features/leads/components/lost-reason-dialog";
 import { FlagBadges, StatusBadge } from "@/features/leads/components/status-badge";
 
-type Props = { ws: string; lead: LeadDetail; emailCtx: SendContext };
+type Props = {
+  ws: string;
+  lead: LeadDetail;
+  emailCtx: SendContext;
+  sequences: SequenceOption[];
+  activeSequenceName: string | null;
+};
 
-export function LeadHeader({ ws, lead, emailCtx }: Props) {
+export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName }: Props) {
   const saveField = useSaveField(ws, lead.id);
   const [status, setOptimisticStatus] = useOptimistic(lead.status);
   const [, startTransition] = useTransition();
@@ -91,6 +98,7 @@ export function LeadHeader({ ws, lead, emailCtx }: Props) {
 
       <div className="flex flex-wrap gap-2">
         <ComposeEmailDialog ws={ws} leadId={lead.id} businessName={lead.businessName} ctx={emailCtx} />
+        <EnrollDialog ws={ws} leadId={lead.id} sequences={sequences} activeSequenceName={activeSequenceName} />
         <Button size="sm" variant="outline" onClick={() => setLogType("DM_SENT")}>
           <Send className="size-4" /> Log DM
         </Button>

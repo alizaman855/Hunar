@@ -12,8 +12,9 @@ import { getSettings } from "@/server/settings";
 import { buildEmailParts, renderTemplate } from "@/features/email/render";
 import {
   blockFor,
-  countSentToday,
+  DailyLimitError,
   dispatchEmail,
+  reserveDailySlot,
   outgoingFrom,
   signatureFor,
   UNDO_SECONDS,
@@ -37,9 +38,6 @@ function revalidate(ws: string, leadId?: string | null) {
     revalidatePath(`/${ws}/leads`, "layout");
   }
 }
-
-/** One advisory lock for all sends, so two tabs can't both take the last slot of the day. */
-const SEND_LOCK = 4_242_001;
 
 /**
  * Queues an email to a lead; it goes out after the Undo window. Idempotent per
@@ -75,11 +73,7 @@ export async function queueEmail(
 
   try {
     const message = await db.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SEND_LOCK})`;
-      const sent = await countSentToday(settings.businessTimezone, tx);
-      if (sent >= settings.dailyEmailLimit) {
-        throw new LimitError(`Daily limit reached: ${sent} of ${settings.dailyEmailLimit} sent today. Try again tomorrow or raise the limit in Settings.`);
-      }
+      await reserveDailySlot(tx, settings.businessTimezone, settings.dailyEmailLimit);
       return tx.emailMessage.create({
         data: {
           leadId: lead.id,
@@ -101,7 +95,7 @@ export async function queueEmail(
     revalidate(ws, lead.id);
     return ok({ id: message.id, scheduledFor: message.scheduledFor!.toISOString() });
   } catch (error) {
-    if (error instanceof LimitError) return fail(error.message);
+    if (error instanceof DailyLimitError) return fail(error.message);
     // Two concurrent submits with the same key: return the one that won.
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const winner = await db.emailMessage.findUnique({ where: { idempotencyKey } });
@@ -110,8 +104,6 @@ export async function queueEmail(
     throw error;
   }
 }
-
-class LimitError extends Error {}
 
 async function ownedMessage(workspaceId: string, id: string) {
   return db.emailMessage.findFirst({

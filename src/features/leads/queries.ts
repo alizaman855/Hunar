@@ -82,6 +82,8 @@ export const getLeadDetail = cache(async (workspaceId: string, leadId: string) =
           fromEmail: true,
           toEmail: true,
           error: true,
+          readAt: true,
+          isTest: true,
         },
       },
       enrollments: {

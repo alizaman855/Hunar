@@ -10,6 +10,7 @@ import { FIRST_FOLLOW_UP_DAYS } from "@/features/leads/constants";
 import { suppressionLookup } from "@/features/leads/dedupe";
 import { applyStatusChange } from "@/features/leads/status";
 import { sendBlock, type SendBlock, type TemplateVars } from "@/features/email/render";
+import { advanceAfterSend } from "@/server/outreach/sequence-timing";
 
 /** Seconds between "Send" and the email actually going out (the Undo window). */
 export const UNDO_SECONDS = 10;
@@ -88,7 +89,17 @@ export function outgoingFrom(message: {
   subject: string;
   bodyText: string;
   bodyHtml: string | null;
+  inReplyTo?: string | null;
+  references?: string | null;
 }): OutgoingEmail {
+  const headers: Record<string, string> = {
+    // Lets mail apps offer a one-click "unsubscribe" that emails us; replies saying
+    // "unsubscribe"/"stop" are handled by inbox polling.
+    "List-Unsubscribe": `<mailto:${message.fromEmail}?subject=unsubscribe>`,
+  };
+  // Follow-ups reply in the same Gmail thread.
+  if (message.inReplyTo) headers["In-Reply-To"] = message.inReplyTo;
+  if (message.references) headers.References = message.references;
   return {
     from: { name: message.fromName ?? "Hunar", address: message.fromEmail },
     to: message.toEmail,
@@ -96,10 +107,41 @@ export function outgoingFrom(message: {
     subject: message.subject,
     text: message.bodyText,
     html: message.bodyHtml ?? message.bodyText,
-    // Lets mail apps offer a one-click "unsubscribe" that emails us; replies saying
-    // "unsubscribe"/"stop" are handled by inbox polling (phase 4).
-    headers: { "List-Unsubscribe": `<mailto:${message.fromEmail}?subject=unsubscribe>` },
+    headers,
   };
+}
+
+/** One advisory lock for all sends, so concurrent sends can't both take the last slot of the day. */
+const SEND_LOCK = 4_242_001;
+
+export class DailyLimitError extends Error {}
+
+/**
+ * Call inside a transaction before creating an outgoing email: serializes all
+ * senders, then throws DailyLimitError when today's limit is used up.
+ * One-off sends and sequence steps share the same limit.
+ */
+export async function reserveDailySlot(tx: Prisma.TransactionClient, tz: string, limit: number): Promise<number> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SEND_LOCK})`;
+  const sent = await countSentToday(tz, tx);
+  if (sent >= limit) {
+    throw new DailyLimitError(`Daily limit reached: ${sent} of ${limit} sent today. Try again tomorrow or raise the limit in Settings.`);
+  }
+  return sent;
+}
+
+/** When the last outreach email went (or is scheduled to go) out — for the 2–6 min gaps. */
+export async function lastOutreachSendAt(client: Prisma.TransactionClient = db): Promise<Date | null> {
+  const [queued, sent] = await Promise.all([
+    client.emailMessage.aggregate({
+      where: { direction: "OUT", isTest: false, status: { in: ["QUEUED", "SENDING"] } },
+      _max: { scheduledFor: true },
+    }),
+    client.emailMessage.aggregate({ where: { direction: "OUT", isTest: false, status: "SENT" }, _max: { sentAt: true } }),
+  ]);
+  const a = queued._max.scheduledFor?.getTime() ?? 0;
+  const b = sent._max.sentAt?.getTime() ?? 0;
+  return a || b ? new Date(Math.max(a, b)) : null;
 }
 
 export type DispatchResult =
@@ -111,7 +153,8 @@ export type DispatchResult =
  * Sends a queued email exactly once. The QUEUED → SENDING claim is atomic, so the
  * browser's undo timer, "Send now" in the log and the send-queue cron can all call
  * this without ever sending twice. Re-checks the lead before sending (it may have
- * been marked do-not-contact during the undo window).
+ * been marked do-not-contact, or replied, in the meantime).
+ * Sequence emails advance their enrollment from the actual send time.
  */
 export async function dispatchEmail(id: string, now: Date = new Date()): Promise<DispatchResult> {
   const claimed = await db.emailMessage.updateMany({
@@ -125,12 +168,21 @@ export async function dispatchEmail(id: string, now: Date = new Date()): Promise
     return { status: "SKIPPED", reason: `Already ${current.status.toLowerCase()}.` };
   }
 
-  const message = await db.emailMessage.findUniqueOrThrow({ where: { id }, include: { lead: true } });
+  const message = await db.emailMessage.findUniqueOrThrow({
+    where: { id },
+    include: {
+      lead: true,
+      enrollment: { include: { sequence: { include: { steps: { select: { order: true, delayDays: true } } } } } },
+    },
+  });
 
   if (message.lead) {
     const block = await blockFor(message.lead);
     if (block) {
-      await db.emailMessage.update({ where: { id }, data: { status: "FAILED", error: `Not sent: ${block.message}` } });
+      await db.$transaction(async (tx) => {
+        await tx.emailMessage.update({ where: { id }, data: { status: "FAILED", error: `Not sent: ${block.message}` } });
+        if (message.enrollment) await stopEnrollment(tx, message.enrollment.id, "STOPPED_MANUAL", `Not sent: ${block.message}`);
+      });
       return { status: "FAILED", error: block.message };
     }
   }
@@ -139,19 +191,56 @@ export async function dispatchEmail(id: string, now: Date = new Date()): Promise
     const { messageId } = await getEmailProvider().send(outgoingFrom(message));
     const sentAt = new Date();
     await db.$transaction(async (tx) => {
-      await tx.emailMessage.update({
-        where: { id },
-        data: { status: "SENT", sentAt, messageId, threadId: message.threadId ?? messageId, error: null },
-      });
+      const threadId = message.threadId ?? message.enrollment?.threadId ?? messageId;
+      await tx.emailMessage.update({ where: { id }, data: { status: "SENT", sentAt, messageId, threadId, error: null } });
       if (message.lead && !message.isTest) await applySentEffects(tx, message.lead, message.subject, id, sentAt);
+      const e = message.enrollment;
+      if (e) {
+        const next = advanceAfterSend(e, e.sequence.steps, sentAt);
+        await tx.sequenceEnrollment.update({
+          where: { id: e.id },
+          data: {
+            currentStep: next.currentStep,
+            lastStepAt: next.lastStepAt,
+            threadId: e.threadId ?? messageId,
+            // A pause/stop during sending keeps its status; only ACTIVE moves on.
+            ...(e.status === "ACTIVE"
+              ? { status: next.status, nextRunAt: next.nextRunAt, completedAt: next.status === "COMPLETED" ? next.completedAt : null }
+              : {}),
+          },
+        });
+      }
     });
     return { status: "SENT", messageId };
   } catch (error) {
     const text = error instanceof EmailSendError ? error.message : `Sending failed: ${error instanceof Error ? error.message : String(error)}`;
     console.error(`[email] send ${id} failed`, error);
-    await db.emailMessage.update({ where: { id }, data: { status: "FAILED", error: text } });
+    await db.$transaction(async (tx) => {
+      await tx.emailMessage.update({ where: { id }, data: { status: "FAILED", error: text } });
+      // Pause rather than retry forever (e.g. a wrong app password); resume from the sequence page.
+      if (message.enrollment?.status === "ACTIVE") {
+        await tx.sequenceEnrollment.update({
+          where: { id: message.enrollment.id },
+          data: { status: "PAUSED", stopReason: text, nextRunAt: null },
+        });
+      }
+    });
     return { status: "FAILED", error: text };
   }
+}
+
+/** Stops an enrollment and cancels its not-yet-sent emails. */
+export async function stopEnrollment(
+  tx: Prisma.TransactionClient,
+  enrollmentId: string,
+  status: "STOPPED_MANUAL" | "STOPPED_REPLIED" | "COMPLETED",
+  reason: string,
+) {
+  await tx.sequenceEnrollment.update({
+    where: { id: enrollmentId },
+    data: { status, stopReason: reason, stoppedAt: new Date(), nextRunAt: null },
+  });
+  await tx.emailMessage.deleteMany({ where: { enrollmentId, status: "QUEUED" } });
 }
 
 /** EMAIL_SENT activity, contact dates, NOT_CONTACTED → MESSAGED, follow-up in 3 days. */

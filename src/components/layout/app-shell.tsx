@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { NotificationsMenu, type NotificationReply } from "@/components/layout/notifications-menu";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { WorkspaceSwitcher, type SwitcherWorkspace } from "@/components/layout/workspace-switcher";
 import type { WorkspaceContext } from "@/server/auth/guards";
 
-export function AppShell({ ctx, children }: { ctx: WorkspaceContext; children: React.ReactNode }) {
+type Notifications = { replies: NotificationReply[]; total: number; unassigned: number };
+
+export function AppShell({ ctx, notifications, children }: { ctx: WorkspaceContext; notifications: Notifications; children: React.ReactNode }) {
   const isAllView = ctx.workspace === null;
   const switcherWorkspaces: SwitcherWorkspace[] = ctx.workspaces.map(({ slug, name, handle, color }) => ({
     slug,
@@ -34,6 +37,7 @@ export function AppShell({ ctx, children }: { ctx: WorkspaceContext; children: R
           <MobileNav slug={ctx.slug} isAllView={isAllView} />
           <WorkspaceSwitcher workspaces={switcherWorkspaces} currentSlug={ctx.slug} />
           <div className="ml-auto flex items-center gap-1">
+            <NotificationsMenu {...notifications} slug={ctx.slug} />
             <ThemeToggle />
             <UserMenu />
           </div>

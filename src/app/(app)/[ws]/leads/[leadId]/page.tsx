@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { requireWorkspace } from "@/server/auth/guards";
 import { getBusinessTimezone } from "@/server/settings";
-import { getLeadDetail } from "@/features/leads/queries";
+import { getLeadDetail, listActiveSequences } from "@/features/leads/queries";
+import { snippet } from "@/server/inbox/classify";
+import { ReplyBanner } from "@/features/inbox/components/reply-banner";
 import { getSendContext } from "@/features/email/send";
 import { LeadFields } from "@/features/leads/components/detail/lead-fields";
 import { LeadHeader } from "@/features/leads/components/detail/lead-header";
@@ -20,14 +22,17 @@ export default async function LeadDetailPage({ params }: Props) {
   const { ws, leadId } = await params;
   const { workspace } = await requireWorkspace(ws);
   const [lead, tz] = await Promise.all([getLeadDetail(workspace.id, leadId), getBusinessTimezone()]);
-  const emailCtx = await getSendContext(workspace, lead);
+  const [emailCtx, sequences] = await Promise.all([getSendContext(workspace, lead), listActiveSequences(workspace.id)]);
+  const unread = lead.emails.filter((e) => e.direction === "IN" && !e.readAt);
+  const active = lead.enrollments.find((e) => e.status === "ACTIVE" || e.status === "PAUSED");
 
   return (
     <>
-      <LeadHeader ws={ws} lead={lead} emailCtx={emailCtx} />
+      <ReplyBanner ws={ws} leadId={lead.id} count={unread.length} latest={unread[0] ? snippet(unread[0].bodyText, 160) || unread[0].subject : ""} />
+      <LeadHeader ws={ws} lead={lead} emailCtx={emailCtx} sequences={sequences} activeSequenceName={active?.sequence.name ?? null} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <LeadFields ws={ws} lead={lead} tz={tz} />
-        <LeadRelated lead={lead} tz={tz} />
+        <LeadRelated ws={ws} lead={lead} tz={tz} />
       </div>
     </>
   );

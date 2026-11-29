@@ -4,6 +4,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate, formatDateTime, formatUsd } from "@/lib/format";
 import type { LeadDetail } from "@/features/leads/queries";
 import { ActivityTimeline } from "@/features/leads/components/detail/activity-timeline";
+import { EnrollmentControls } from "@/features/sequences/components/enrollment-controls";
+import { cn } from "@/lib/utils";
 
 const Empty = ({ children }: { children: React.ReactNode }) => (
   <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>
@@ -11,7 +13,7 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
 
 const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
-export function LeadRelated({ lead, tz }: { lead: LeadDetail; tz: string }) {
+export function LeadRelated({ ws, lead, tz }: { ws: string; lead: LeadDetail; tz: string }) {
   const tabs = [
     { value: "activity", label: "Activity", count: lead.activities.length },
     { value: "emails", label: "Emails", count: lead.emails.length },
@@ -42,9 +44,11 @@ export function LeadRelated({ lead, tz }: { lead: LeadDetail; tz: string }) {
             {lead.emails.length ? (
               <ul className="flex flex-col divide-y">
                 {lead.emails.map((e) => (
-                  <li key={e.id} className="py-3">
+                  <li key={e.id} className={cn("py-3", e.direction === "IN" && !e.readAt && "-mx-3 rounded-md bg-violet-500/10 px-3")}>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <Badge variant={e.direction === "IN" ? "default" : "secondary"}>{e.direction === "IN" ? "Received" : "Sent"}</Badge>
+                      <Badge variant={e.direction === "IN" ? "default" : "secondary"}>
+                        {e.direction === "IN" ? (e.readAt ? "Reply" : "New reply") : e.isTest ? "Test" : "Sent"}
+                      </Badge>
                       <span className="font-medium">{e.subject}</span>
                       <span className="ml-auto text-xs text-muted-foreground">
                         {formatDateTime(e.sentAt ?? e.receivedAt ?? e.createdAt, tz)} · {title(e.status)}
@@ -56,7 +60,7 @@ export function LeadRelated({ lead, tz }: { lead: LeadDetail; tz: string }) {
                 ))}
               </ul>
             ) : (
-              <Empty>No emails yet. Sending from the CRM arrives in phase 3.</Empty>
+              <Empty>No emails yet. Use “Send email” above, or enroll the lead in a sequence.</Empty>
             )}
           </TabsContent>
 
@@ -67,15 +71,19 @@ export function LeadRelated({ lead, tz }: { lead: LeadDetail; tz: string }) {
                   <li key={en.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
                     <span className="font-medium">{en.sequence.name}</span>
                     <Badge variant="secondary">{title(en.status)}</Badge>
-                    <span className="ml-auto text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       Step {Math.min(en.currentStep + 1, en.sequence._count.steps)} of {en.sequence._count.steps}
-                      {en.status === "ACTIVE" && en.nextRunAt ? ` · next ${formatDate(en.nextRunAt, tz)}` : ""}
+                      {en.status === "ACTIVE" && en.nextRunAt ? ` · next ${formatDateTime(en.nextRunAt, tz)}` : ""}
+                      {en.stopReason ? ` · ${en.stopReason}` : ""}
+                    </span>
+                    <span className="ml-auto">
+                      <EnrollmentControls ws={ws} id={en.id} status={en.status} />
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>Not in a sequence. Enroll from the leads table.</Empty>
+              <Empty>Not in a sequence. Use “Enroll in sequence” above, or enroll in bulk from the leads table.</Empty>
             )}
           </TabsContent>
 
