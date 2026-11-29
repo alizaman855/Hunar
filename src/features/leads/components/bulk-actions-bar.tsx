@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Download, Loader2, Repeat, Tag, Trash2, X } from "lucide-react";
+import { Download, Loader2, Repeat, Sparkles, Tag, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { LeadStatus } from "@prisma/client";
 import {
@@ -45,21 +45,24 @@ import {
 import { LEAD_STATUS_LABEL, LEAD_STATUSES } from "@/features/leads/constants";
 import type { SequenceOption } from "@/features/leads/queries";
 import { StatusBadge } from "@/features/leads/components/status-badge";
+import { BulkFirstLinesDialog } from "@/features/ai/components/bulk-first-lines-dialog";
 
 type Props = {
   ws: string;
   ids: string[];
   sequences: SequenceOption[];
+  aiEnabled: boolean;
   onDone: () => void;
 };
 
-export function BulkActionsBar({ ws, ids, sequences, onDone }: Props) {
+export function BulkActionsBar({ ws, ids, sequences, aiEnabled, onDone }: Props) {
   const [pending, startTransition] = useTransition();
   const [tag, setTag] = useState("");
   const [tagOpen, setTagOpen] = useState(false);
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [sequenceId, setSequenceId] = useState<string>(sequences[0]?.id ?? "");
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [firstLineIds, setFirstLineIds] = useState<string[] | null>(null);
   const n = ids.length;
 
   const run = (fn: () => Promise<void>) => startTransition(fn);
@@ -168,6 +171,11 @@ export function BulkActionsBar({ ws, ids, sequences, onDone }: Props) {
       <Button size="sm" variant="ghost" disabled={pending || !sequences.length} onClick={() => setEnrollOpen(true)}>
         <Repeat className="size-4" /> Enroll
       </Button>
+      {aiEnabled && (
+        <Button size="sm" variant="ghost" disabled={pending} onClick={() => setFirstLineIds(ids)}>
+          <Sparkles className="size-4" /> First lines
+        </Button>
+      )}
       <Button size="sm" variant="ghost" disabled={pending} onClick={exportCsv}>
         <Download className="size-4" /> Export
       </Button>
@@ -211,6 +219,18 @@ export function BulkActionsBar({ ws, ids, sequences, onDone }: Props) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {firstLineIds && (
+        <BulkFirstLinesDialog
+          ws={ws}
+          ids={firstLineIds}
+          onClose={() => setFirstLineIds(null)}
+          onDone={() => {
+            setFirstLineIds(null);
+            onDone();
+          }}
+        />
+      )}
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>

@@ -26,7 +26,7 @@ export function switchWorkspacePath(pathname: string, targetSlug: string): strin
 }
 
 /** Outreach pages that also work in the "All workspaces" view. */
-const ALL_VIEW_OUTREACH = new Set(["emails", "unassigned"]);
+const ALL_VIEW_OUTREACH = new Set(["emails", "unassigned", "dm-tasks"]);
 
 /** Sub-routes that exist in every workspace (as opposed to record ids). */
 const STATIC_SUBPATHS = new Set([
@@ -37,6 +37,7 @@ const STATIC_SUBPATHS = new Set([
   "emails",
   "unassigned",
   "dm-tasks",
+  "dm-templates",
   "general",
   "workspaces",
   "email",

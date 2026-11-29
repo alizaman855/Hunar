@@ -17,8 +17,9 @@ import type { LeadField } from "@/features/leads/schemas";
 import { EditableField } from "@/features/leads/components/detail/editable-field";
 import { useSaveField } from "@/features/leads/components/detail/use-save-field";
 import { cn } from "@/lib/utils";
+import { PersonalLineCard } from "@/features/ai/components/personal-line-card";
 
-type Props = { ws: string; lead: LeadDetail; tz: string };
+type Props = { ws: string; lead: LeadDetail; tz: string; aiEnabled: boolean };
 
 const ext = (href: string, text: string) => (
   <a
@@ -33,7 +34,7 @@ const ext = (href: string, text: string) => (
   </a>
 );
 
-export function LeadFields({ ws, lead, tz }: Props) {
+export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
   const saveField = useSaveField(ws, lead.id);
   const save = (field: LeadField) => (value: unknown) => saveField({ [field]: value });
   const due = relativeDue(lead.nextFollowUpAt, tz);
@@ -162,6 +163,8 @@ export function LeadFields({ ws, lead, tz }: Props) {
           </dl>
         </CardContent>
       </Card>
+
+      <PersonalLineCard ws={ws} leadId={lead.id} personalLine={lead.personalLine} aiEnabled={aiEnabled} />
 
       <Card>
         <CardHeader className="pb-0">

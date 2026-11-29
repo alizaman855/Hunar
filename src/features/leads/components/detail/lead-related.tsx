@@ -6,6 +6,9 @@ import type { LeadDetail } from "@/features/leads/queries";
 import { ActivityTimeline } from "@/features/leads/components/detail/activity-timeline";
 import { EnrollmentControls } from "@/features/sequences/components/enrollment-controls";
 import { cn } from "@/lib/utils";
+import type { SendContext } from "@/features/email/send";
+import { AI_DISABLED_TEXT } from "@/features/ai/constants";
+import { DraftReplyButton } from "@/features/ai/components/draft-reply-button";
 
 const Empty = ({ children }: { children: React.ReactNode }) => (
   <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>
@@ -13,7 +16,9 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
 
 const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
-export function LeadRelated({ ws, lead, tz }: { ws: string; lead: LeadDetail; tz: string }) {
+type Props = { ws: string; lead: LeadDetail; tz: string; emailCtx: SendContext; aiEnabled: boolean };
+
+export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
   const tabs = [
     { value: "activity", label: "Activity", count: lead.activities.length },
     { value: "emails", label: "Emails", count: lead.emails.length },
@@ -56,6 +61,15 @@ export function LeadRelated({ ws, lead, tz }: { ws: string; lead: LeadDetail; tz
                     </div>
                     <p className="mt-1 line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{e.bodyText}</p>
                     {e.error && <p className="mt-1 text-xs text-destructive">{e.error}</p>}
+                    {e.direction === "IN" && (
+                      <div className="mt-2">
+                        {aiEnabled ? (
+                          <DraftReplyButton ws={ws} leadId={lead.id} businessName={lead.businessName} emailId={e.id} ctx={emailCtx} />
+                        ) : (
+                          <p className="text-xs text-muted-foreground">{AI_DISABLED_TEXT} (Draft reply)</p>
+                        )}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

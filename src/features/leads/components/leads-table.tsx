@@ -40,6 +40,7 @@ type Props = {
   ws: string;
   leads: LeadRow[];
   sequences: SequenceOption[];
+  aiEnabled: boolean;
   tz: string;
   dueBefore: string;
 };
@@ -74,7 +75,7 @@ function SortHeader({ label, column }: { label: string; column: { getIsSorted: (
   );
 }
 
-export function LeadsTable({ ws, leads, sequences, tz, dueBefore }: Props) {
+export function LeadsTable({ ws, leads, sequences, aiEnabled, tz, dueBefore }: Props) {
   const [filters, setFilters, resetFilters] = useLeadFilters();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -362,7 +363,7 @@ export function LeadsTable({ ws, leads, sequences, tz, dueBefore }: Props) {
       </div>
 
       {selectedIds.length > 0 && (
-        <BulkActionsBar ws={ws} ids={selectedIds} sequences={sequences} onDone={() => setRowSelection({})} />
+        <BulkActionsBar ws={ws} ids={selectedIds} sequences={sequences} aiEnabled={aiEnabled} onDone={() => setRowSelection({})} />
       )}
     </div>
   );

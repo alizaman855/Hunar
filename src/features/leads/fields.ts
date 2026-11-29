@@ -41,6 +41,7 @@ export function toLeadData(
     "lostReason",
     "tags",
     "notes",
+    "personalLine",
     "doNotContact",
   ] as const;
   for (const key of passthrough) {

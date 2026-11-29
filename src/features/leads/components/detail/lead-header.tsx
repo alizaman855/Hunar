@@ -21,6 +21,7 @@ import { useSaveField } from "@/features/leads/components/detail/use-save-field"
 import { WhatsAppButton } from "@/features/leads/components/detail/whatsapp-button";
 import { LostReasonDialog } from "@/features/leads/components/lost-reason-dialog";
 import { FlagBadges, StatusBadge } from "@/features/leads/components/status-badge";
+import { AddDmTaskDialog } from "@/features/dm-tasks/components/add-dm-task-dialog";
 
 type Props = {
   ws: string;
@@ -28,9 +29,11 @@ type Props = {
   emailCtx: SendContext;
   sequences: SequenceOption[];
   activeSequenceName: string | null;
+  dmTemplates: { id: string; name: string; body: string }[];
+  today: string;
 };
 
-export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName }: Props) {
+export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, dmTemplates, today }: Props) {
   const saveField = useSaveField(ws, lead.id);
   const [status, setOptimisticStatus] = useOptimistic(lead.status);
   const [, startTransition] = useTransition();
@@ -99,6 +102,7 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName }
       <div className="flex flex-wrap gap-2">
         <ComposeEmailDialog ws={ws} leadId={lead.id} businessName={lead.businessName} ctx={emailCtx} />
         <EnrollDialog ws={ws} leadId={lead.id} sequences={sequences} activeSequenceName={activeSequenceName} />
+        <AddDmTaskDialog ws={ws} leadId={lead.id} instagram={lead.instagram} templates={dmTemplates} vars={emailCtx.vars} today={today} />
         <Button size="sm" variant="outline" onClick={() => setLogType("DM_SENT")}>
           <Send className="size-4" /> Log DM
         </Button>

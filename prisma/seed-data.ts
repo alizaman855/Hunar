@@ -145,3 +145,15 @@ export const DEFAULT_SEQUENCE = {
     { order: 3, delayDays: 7, template: "final" },
   ] satisfies { order: number; delayDays: number; template: TemplateKey }[],
 };
+
+/** Starter Instagram DM scripts (same {{variables}} as email). Edit them in Outreach → DM templates. */
+export const DM_TEMPLATES: { name: string; body: string }[] = [
+  {
+    name: "First DM",
+    body: "Hey {{contactPerson}}! {{personalLine}} We make {{productInterest}} in Sialkot for brands like {{businessName}}, with custom logos and low minimums. Want me to send a few photos and prices?",
+  },
+  {
+    name: "Follow-up DM",
+    body: "Hi {{contactPerson}}, just checking you saw my message about {{productInterest}}. Happy to send samples if useful.",
+  },
+];

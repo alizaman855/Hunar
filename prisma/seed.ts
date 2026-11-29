@@ -3,7 +3,7 @@
  *   npm run db:seed
  */
 import { PrismaClient } from "@prisma/client";
-import { DEFAULT_SEQUENCE, WORKSPACES, templatesFor, type TemplateKey } from "./seed-data";
+import { DEFAULT_SEQUENCE, DM_TEMPLATES, WORKSPACES, templatesFor, type TemplateKey } from "./seed-data";
 
 const db = new PrismaClient();
 
@@ -58,7 +58,15 @@ async function main() {
       });
     }
 
-    console.log(`✓ @${ws.handle}: 4 templates, default sequence ${existing ? "(kept)" : "(created)"}`);
+    for (const t of DM_TEMPLATES) {
+      await db.dmTemplate.upsert({
+        where: { workspaceId_name: { workspaceId: workspace.id, name: t.name } },
+        create: { workspaceId: workspace.id, name: t.name, body: t.body },
+        update: {},
+      });
+    }
+
+    console.log(`✓ @${ws.handle}: 4 templates, ${DM_TEMPLATES.length} DM templates, default sequence ${existing ? "(kept)" : "(created)"}`);
   }
 }
 

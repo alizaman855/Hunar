@@ -9,6 +9,7 @@ import { requireWorkspace } from "@/server/auth/guards";
 import { getEmailProvider, senderAddress } from "@/server/email";
 import { EmailSendError } from "@/server/email/provider";
 import { getSettings } from "@/server/settings";
+import { buildReferences } from "@/server/outreach/window";
 import { buildEmailParts, renderTemplate } from "@/features/email/render";
 import {
   blockFor,
@@ -27,6 +28,8 @@ const composeSchema = z.object({
   subject: z.string().max(300),
   body: z.string().max(20_000),
   idempotencyKey: z.string().uuid(),
+  /** Inbound email this answers: threads the reply (In-Reply-To / References). */
+  replyToEmailId: z.string().min(1).nullable().optional(),
 });
 export type ComposeInput = z.infer<typeof composeSchema>;
 
@@ -51,7 +54,7 @@ export async function queueEmail(
   const { workspace } = await requireWorkspace(ws);
   const parsed = composeSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid email.");
-  const { templateId, subject, body, idempotencyKey } = parsed.data;
+  const { templateId, subject, body, idempotencyKey, replyToEmailId } = parsed.data;
 
   const existing = await db.emailMessage.findUnique({ where: { idempotencyKey } });
   if (existing) return ok({ id: existing.id, scheduledFor: (existing.scheduledFor ?? existing.createdAt).toISOString() });
@@ -70,6 +73,13 @@ export async function queueEmail(
     const t = await db.emailTemplate.findFirst({ where: { id: templateId, workspaceId: workspace.id }, select: { id: true } });
     if (!t) return fail("Template not found.");
   }
+  const original = replyToEmailId
+    ? await db.emailMessage.findFirst({
+        where: { id: replyToEmailId, leadId: lead.id, direction: "IN" },
+        select: { messageId: true, references: true, threadId: true },
+      })
+    : null;
+  if (replyToEmailId && !original) return fail("The email you're replying to wasn't found.");
 
   try {
     const message = await db.$transaction(async (tx) => {
@@ -89,6 +99,9 @@ export async function queueEmail(
           status: "QUEUED",
           scheduledFor: new Date(Date.now() + UNDO_SECONDS * 1000),
           idempotencyKey,
+          ...(original
+            ? { inReplyTo: original.messageId, references: buildReferences(original.references, original.messageId), threadId: original.threadId }
+            : {}),
         },
       });
     });

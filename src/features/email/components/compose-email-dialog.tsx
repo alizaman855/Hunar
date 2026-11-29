@@ -29,15 +29,18 @@ import { insertAtCursor, VariableChips } from "@/features/email/components/varia
 import { TEMPLATE_CATEGORY_LABEL } from "@/features/templates/schemas";
 import { cn } from "@/lib/utils";
 
-type Props = { ws: string; leadId: string; businessName: string; ctx: SendContext };
+/** A prefilled reply (e.g. an AI draft). Opens without a trigger button and threads onto the inbound email. */
+export type ComposeDraft = { subject: string; body: string; replyToEmailId: string };
 
-export function ComposeEmailDialog({ ws, leadId, businessName, ctx }: Props) {
+type Props = { ws: string; leadId: string; businessName: string; ctx: SendContext; draft?: ComposeDraft; onClosed?: () => void };
+
+export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClosed }: Props) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const firstTemplate = ctx.templates.find((t) => t.category === "FIRST_TOUCH") ?? ctx.templates[0];
+  const [open, setOpen] = useState(Boolean(draft));
+  const firstTemplate = draft ? undefined : (ctx.templates.find((t) => t.category === "FIRST_TOUCH") ?? ctx.templates[0]);
   const [templateId, setTemplateId] = useState<string | null>(firstTemplate?.id ?? null);
-  const [subject, setSubject] = useState(firstTemplate?.subject ?? "");
-  const [body, setBody] = useState(firstTemplate?.body ?? "");
+  const [subject, setSubject] = useState(draft?.subject ?? firstTemplate?.subject ?? "");
+  const [body, setBody] = useState(draft?.body ?? firstTemplate?.body ?? "");
   const [sending, startSend] = useTransition();
   const [testing, startTest] = useTransition();
   const idempotencyKey = useRef<string>("");
@@ -51,6 +54,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx }: Props) {
     // A fresh key per compose: one compose → at most one email, however many clicks.
     if (next) idempotencyKey.current = crypto.randomUUID();
     setOpen(next);
+    if (!next) onClosed?.();
   }
 
   function pickTemplate(id: string) {
@@ -63,9 +67,16 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx }: Props) {
 
   const send = () =>
     startSend(async () => {
-      const res = await queueEmail(ws, leadId, { templateId, subject, body, idempotencyKey: idempotencyKey.current });
+      idempotencyKey.current ||= crypto.randomUUID(); // a draft opens without onOpenChange
+      const res = await queueEmail(ws, leadId, {
+        templateId,
+        subject,
+        body,
+        idempotencyKey: idempotencyKey.current,
+        replyToEmailId: draft?.replyToEmailId ?? null,
+      });
       if (!res.ok) return void toast.error(res.error);
-      setOpen(false);
+      onOpenChange(false);
       startUndoableSend({
         ws,
         id: res.data.id,
@@ -90,14 +101,16 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
-          <Mail className="size-4" /> Send email
-        </Button>
-      </DialogTrigger>
+      {!draft && (
+        <DialogTrigger asChild>
+          <Button size="sm" variant="outline">
+            <Mail className="size-4" /> Send email
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
-          <DialogTitle>Email {businessName}</DialogTitle>
+          <DialogTitle>{draft ? `Reply to ${businessName}` : `Email ${businessName}`}</DialogTitle>
           <DialogDescription>
             From {ctx.fromName} &lt;{ctx.fromAddress}&gt; · goes out {ctx.undoSeconds}s after you press Send (you can undo).
           </DialogDescription>

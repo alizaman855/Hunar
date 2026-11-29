@@ -179,6 +179,7 @@ model Workspace {
 
   leads        Lead[]
   templates    EmailTemplate[]
+  dmTemplates  DmTemplate[]
   sequences    Sequence[]
   dmTasks      DmTask[]
   contentPosts ContentPost[]
@@ -271,6 +272,20 @@ model EmailTemplate {
   workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   steps     SequenceStep[]
   emails    EmailMessage[]
+
+  @@unique([workspaceId, name])
+}
+
+// Instagram DM scripts. Same {{variables}} as email templates; no subject.
+model DmTemplate {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  body        String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([workspaceId, name])
 }

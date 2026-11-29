@@ -6,7 +6,8 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
 PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
-> Status: **Phase 4**: sequences with automatic follow-ups, reply/bounce/opt-out detection, local worker.
+> Status: **Phase 5**: Instagram DM tasks and optional AI helpers (first lines, reply drafts), on top of
+> sequences, reply detection and the local worker from phase 4.
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
 
 ## Local setup
@@ -24,12 +25,16 @@ replies to be detected.
 
 Use a single `.env` file (Prisma CLI and Next.js both read it).
 
+Neon suspends an idle database after ~5 minutes and takes a few seconds to wake up. Prisma's default
+connect timeout is 5 s, so the first request after a pause can fail with **P1001 "Can't reach database
+server"**. `connect_timeout=15` on both URLs gives it time to wake.
+
 ### Required env vars (phase 1)
 
 | Var | Where it comes from |
 | --- | --- |
-| `DATABASE_URL` | Neon → Connection string, **pooled** (`-pooler` host) |
-| `DIRECT_URL` | Neon → Connection string, **direct** (used by `prisma migrate`) |
+| `DATABASE_URL` | Neon → Connection string, **pooled** (`-pooler` host), plus `&connect_timeout=15` |
+| `DIRECT_URL` | Neon → Connection string, **direct** (used by `prisma migrate`), plus `&connect_timeout=15` |
 | `ADMIN_PASSWORD` | The one password for the app (min 8 chars). Changing it signs out all sessions. |
 | `SESSION_SECRET` | Signs the session cookie, min 32 chars: `openssl rand -hex 32` |
 | `APP_URL` | `http://localhost:3000` locally, your public URL in production |
@@ -82,10 +87,56 @@ doesn't move either.
   contact, is suppressed, bounces, has no email, or moves to Replied/Quoted/Sample sent/Order/Lost.
   It pauses, with the reason shown, when the template can't render (for example an empty
   `{{personalLine}}`) or when Gmail rejects the send.
-- **DM_TASK steps** create a DM task. The enrollment waits until the task is marked sent (DM tasks
-  page, Phase 5).
+- **DM_TASK steps** create a DM task. The enrollment waits until the task is marked sent or skipped
+  on the DM tasks page; the next step is then timed from that moment.
 - The sequence page lists enrolled leads with their current step and next send time, and has
   Pause, Resume and Stop. Resume keeps the real gap after the last send.
+
+## Instagram DM tasks
+
+Instagram is never automated: the app reminds you, you send each DM yourself.
+
+- **Outreach → DM tasks** (per workspace, and in the All view) lists pending tasks due today or overdue.
+  Tasks come from sequence `DM_TASK` steps, or from **Add DM task** on a lead page (due today or a
+  later date).
+- Each task shows the lead, a link to its Instagram profile (new tab), the message (editable, or filled
+  from a DM template), **Copy**, **Mark as sent** and **Skip**.
+- **Mark as sent** logs a `DM_SENT` activity with the message, sets last/first contact, moves
+  Not contacted → Messaged, sets the follow-up to 3 days later and advances the task's sequence. A
+  double click logs one DM (the task is claimed `PENDING → SENT` atomically).
+- **Skip** logs nothing and changes nothing on the lead, but a sequence moves on to its next step.
+- **Daily counter** per workspace: "12 of 20 DMs today", using `Workspace.dmDailyLimit`. It counts every
+  `DM_SENT` today (tasks and **Log DM**), in `Settings.businessTimezone`. At the limit the page shows a
+  warning; it doesn't block you.
+- **Outreach → DM templates** (per workspace): name + message, same `{{variables}}` as email templates,
+  with a preview. `npm run db:seed` adds two starters (idempotent).
+
+## AI helpers (optional)
+
+The app works fully without an API key; without one the AI buttons are hidden and the lead page says
+"Add an API key in .env to enable AI".
+
+```bash
+AI_PROVIDER=anthropic        # or openai
+AI_API_KEY=sk-...
+AI_MODEL=                    # optional; default claude-opus-5-5 (anthropic) / gpt-5-mini (openai)
+```
+
+Restart the server after changing these. For lower cost on Anthropic, `AI_MODEL=claude-haiku-5-5`.
+
+- **Generate first line** (lead page → Personal first line): uses business name, website, Instagram
+  handle, product interest and notes, nothing else (no scraping), and suggests one specific opening
+  sentence. Edit it and **Approve** to save it to `Lead.personalLine` (`{{personalLine}}`); **Try again**
+  asks for a new one. You can also type the line by hand.
+- **First lines** in the leads table bulk bar: suggestions for up to 25 selected leads in a review list.
+  Edit, tick and approve. Leads that already have a line start unticked.
+- **Draft reply** on inbound emails (lead page → Emails): drafts a reply using your active email templates
+  as the source for prices, MOQ and samples; anything they don't cover becomes `[fill in: …]`. It opens
+  in the normal compose dialog (preview, Undo, daily limit). Nothing is sent automatically. The reply
+  threads onto the customer's email (`In-Reply-To`/`References`).
+- **Cache:** every result is stored in `AiGeneration`, keyed by a hash of the kind, provider, model and
+  exact prompt. The same input never costs twice; changing the lead's fields or templates makes a new
+  request.
 
 ## Reply detection (Gmail IMAP)
 
@@ -235,7 +286,7 @@ prisma/            schema, migrations, seed
 src/app/(auth)     password login
 src/app/(app)/[ws] workspace-scoped pages; ws = workspace slug | "all"
 src/app/api        cron routes
-src/server/        server-only code: env, db, auth guards, cron, (email, inbox, outreach, ai, pdf)
+src/server/        server-only code: env, db, auth guards, cron, email, inbox, outreach, ai, (pdf)
 src/features/      per-feature actions, queries, schemas, components (from phase 2)
 src/components/    shadcn/ui + layout
 tests/             Vitest

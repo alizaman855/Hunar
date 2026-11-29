@@ -35,6 +35,7 @@ export const leadFieldsSchema = z.object({
   lostReason: optionalText(300),
   tags: z.array(z.string().trim().toLowerCase().min(1).max(40)).max(30),
   notes: optionalText(10_000),
+  personalLine: optionalText(1_000),
   firstContactAt: dateInput,
   nextFollowUpAt: dateInput,
   doNotContact: z.boolean(),

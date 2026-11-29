@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { endOfTodayIn } from "@/lib/dates";
+import { isAiConfigured } from "@/server/ai";
 import { requireWorkspace } from "@/server/auth/guards";
 import { getBusinessTimezone } from "@/server/settings";
 import { listActiveSequences, listLeads } from "@/features/leads/queries";
@@ -25,7 +26,7 @@ export default async function LeadsPage({ params }: Props) {
       <LeadsPageHeader ws={ws} handle={workspace.handle} view="table" />
       {/* useSearchParams (filters) needs a Suspense boundary. */}
       <Suspense>
-        <LeadsTable ws={ws} leads={leads} sequences={sequences} tz={tz} dueBefore={endOfTodayIn(tz).toISOString()} />
+        <LeadsTable ws={ws} leads={leads} sequences={sequences} aiEnabled={isAiConfigured()} tz={tz} dueBefore={endOfTodayIn(tz).toISOString()} />
       </Suspense>
     </>
   );

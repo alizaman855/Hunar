@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { toDateInputValue } from "@/lib/dates";
+import { isAiConfigured } from "@/server/ai";
 import { requireWorkspace } from "@/server/auth/guards";
+import { listDmTemplates } from "@/features/dm-tasks/queries";
 import { getBusinessTimezone } from "@/server/settings";
 import { getLeadDetail, listActiveSequences } from "@/features/leads/queries";
 import { snippet } from "@/server/inbox/classify";
@@ -22,17 +25,30 @@ export default async function LeadDetailPage({ params }: Props) {
   const { ws, leadId } = await params;
   const { workspace } = await requireWorkspace(ws);
   const [lead, tz] = await Promise.all([getLeadDetail(workspace.id, leadId), getBusinessTimezone()]);
-  const [emailCtx, sequences] = await Promise.all([getSendContext(workspace, lead), listActiveSequences(workspace.id)]);
+  const [emailCtx, sequences, dmTemplates] = await Promise.all([
+    getSendContext(workspace, lead),
+    listActiveSequences(workspace.id),
+    listDmTemplates(workspace.id),
+  ]);
+  const aiEnabled = isAiConfigured();
   const unread = lead.emails.filter((e) => e.direction === "IN" && !e.readAt);
   const active = lead.enrollments.find((e) => e.status === "ACTIVE" || e.status === "PAUSED");
 
   return (
     <>
       <ReplyBanner ws={ws} leadId={lead.id} count={unread.length} latest={unread[0] ? snippet(unread[0].bodyText, 160) || unread[0].subject : ""} />
-      <LeadHeader ws={ws} lead={lead} emailCtx={emailCtx} sequences={sequences} activeSequenceName={active?.sequence.name ?? null} />
+      <LeadHeader
+        ws={ws}
+        lead={lead}
+        emailCtx={emailCtx}
+        sequences={sequences}
+        activeSequenceName={active?.sequence.name ?? null}
+        dmTemplates={dmTemplates}
+        today={toDateInputValue(new Date(), tz)}
+      />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <LeadFields ws={ws} lead={lead} tz={tz} />
-        <LeadRelated ws={ws} lead={lead} tz={tz} />
+        <LeadFields ws={ws} lead={lead} tz={tz} aiEnabled={aiEnabled} />
+        <LeadRelated ws={ws} lead={lead} tz={tz} emailCtx={emailCtx} aiEnabled={aiEnabled} />
       </div>
     </>
   );
