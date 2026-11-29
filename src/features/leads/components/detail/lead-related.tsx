@@ -1,0 +1,137 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatDate, formatDateTime, formatUsd } from "@/lib/format";
+import type { LeadDetail } from "@/features/leads/queries";
+import { ActivityTimeline } from "@/features/leads/components/detail/activity-timeline";
+
+const Empty = ({ children }: { children: React.ReactNode }) => (
+  <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>
+);
+
+const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+
+export function LeadRelated({ lead, tz }: { lead: LeadDetail; tz: string }) {
+  const tabs = [
+    { value: "activity", label: "Activity", count: lead.activities.length },
+    { value: "emails", label: "Emails", count: lead.emails.length },
+    { value: "sequences", label: "Sequences", count: lead.enrollments.length },
+    { value: "quotes", label: "Quotes", count: lead.quotes.length },
+    { value: "samples", label: "Samples", count: lead.samples.length },
+    { value: "orders", label: "Orders", count: lead.orders.length },
+  ];
+
+  return (
+    <Tabs defaultValue="activity">
+      <TabsList className="w-full justify-start overflow-x-auto">
+        {tabs.map((t) => (
+          <TabsTrigger key={t.value} value={t.value} className="gap-1.5">
+            {t.label}
+            {t.count > 0 && <span className="text-xs text-muted-foreground tabular-nums">{t.count}</span>}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+
+      <Card className="mt-3">
+        <CardContent>
+          <TabsContent value="activity">
+            <ActivityTimeline activities={lead.activities} tz={tz} />
+          </TabsContent>
+
+          <TabsContent value="emails">
+            {lead.emails.length ? (
+              <ul className="flex flex-col divide-y">
+                {lead.emails.map((e) => (
+                  <li key={e.id} className="py-3">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <Badge variant={e.direction === "IN" ? "default" : "secondary"}>{e.direction === "IN" ? "Received" : "Sent"}</Badge>
+                      <span className="font-medium">{e.subject}</span>
+                      <span className="ml-auto text-xs text-muted-foreground">
+                        {formatDateTime(e.sentAt ?? e.receivedAt ?? e.createdAt, tz)} · {title(e.status)}
+                      </span>
+                    </div>
+                    <p className="mt-1 line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{e.bodyText}</p>
+                    {e.error && <p className="mt-1 text-xs text-destructive">{e.error}</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>No emails yet. Sending from the CRM arrives in phase 3.</Empty>
+            )}
+          </TabsContent>
+
+          <TabsContent value="sequences">
+            {lead.enrollments.length ? (
+              <ul className="flex flex-col divide-y">
+                {lead.enrollments.map((en) => (
+                  <li key={en.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
+                    <span className="font-medium">{en.sequence.name}</span>
+                    <Badge variant="secondary">{title(en.status)}</Badge>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      Step {Math.min(en.currentStep + 1, en.sequence._count.steps)} of {en.sequence._count.steps}
+                      {en.status === "ACTIVE" && en.nextRunAt ? ` · next ${formatDate(en.nextRunAt, tz)}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Not in a sequence. Enroll from the leads table.</Empty>
+            )}
+          </TabsContent>
+
+          <TabsContent value="quotes">
+            {lead.quotes.length ? (
+              <ul className="flex flex-col divide-y">
+                {lead.quotes.map((q) => (
+                  <li key={q.id} className="flex items-center gap-2 py-3 text-sm">
+                    <span className="font-medium">{q.number}</span>
+                    <Badge variant="secondary">{title(q.status)}</Badge>
+                    <span className="ml-auto tabular-nums">{formatUsd(q.totalUsd)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>No quotes yet. The quote builder arrives in phase 6.</Empty>
+            )}
+          </TabsContent>
+
+          <TabsContent value="samples">
+            {lead.samples.length ? (
+              <ul className="flex flex-col divide-y">
+                {lead.samples.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
+                    <span className="font-medium">{s.product}</span>
+                    <span className="text-muted-foreground">
+                      {[s.courier, s.trackingNumber].filter(Boolean).join(" · ")}
+                    </span>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {s.deliveredAt ? `Delivered ${formatDate(s.deliveredAt, tz)}` : s.sentAt ? `Sent ${formatDate(s.sentAt, tz)}` : "Not sent"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>No samples yet. Sample tracking arrives in phase 6.</Empty>
+            )}
+          </TabsContent>
+
+          <TabsContent value="orders">
+            {lead.orders.length ? (
+              <ul className="flex flex-col divide-y">
+                {lead.orders.map((o) => (
+                  <li key={o.id} className="flex items-center gap-2 py-3 text-sm">
+                    <span className="font-medium">{o.number}</span>
+                    <Badge variant="secondary">{title(o.status)}</Badge>
+                    <span className="ml-auto tabular-nums">{formatUsd(o.totalUsd)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>No orders yet. Order tracking arrives in phase 6.</Empty>
+            )}
+          </TabsContent>
+        </CardContent>
+      </Card>
+    </Tabs>
+  );
+}

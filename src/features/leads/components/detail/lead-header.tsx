@@ -1,0 +1,146 @@
+"use client";
+
+import { useOptimistic, useState, useTransition } from "react";
+import Link from "next/link";
+import { ArrowLeft, FileText, Mail, MessageSquare, NotebookPen, Package, Phone, Send } from "lucide-react";
+import { toast } from "sonner";
+import type { LeadStatus } from "@prisma/client";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { changeLeadStatus } from "@/features/leads/actions";
+import { LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL, type LoggableActivity } from "@/features/leads/constants";
+import type { LeadDetail } from "@/features/leads/queries";
+import { countryFlag } from "@/lib/countries";
+import { EditableField } from "@/features/leads/components/detail/editable-field";
+import { LogActivityDialog } from "@/features/leads/components/detail/log-activity-dialog";
+import { useSaveField } from "@/features/leads/components/detail/use-save-field";
+import { WhatsAppButton } from "@/features/leads/components/detail/whatsapp-button";
+import { LostReasonDialog } from "@/features/leads/components/lost-reason-dialog";
+import { FlagBadges, StatusBadge } from "@/features/leads/components/status-badge";
+
+type Props = { ws: string; lead: LeadDetail };
+
+export function LeadHeader({ ws, lead }: Props) {
+  const saveField = useSaveField(ws, lead.id);
+  const [status, setOptimisticStatus] = useOptimistic(lead.status);
+  const [, startTransition] = useTransition();
+  const [lostOpen, setLostOpen] = useState(false);
+  const [logType, setLogType] = useState<LoggableActivity | null>(null);
+
+  const commitStatus = (to: LeadStatus, lostReason?: string) =>
+    startTransition(async () => {
+      setOptimisticStatus(to);
+      const res = await changeLeadStatus(ws, lead.id, to, lostReason);
+      if (!res.ok) toast.error(res.error);
+    });
+
+  const subtitle = [
+    lead.country && `${countryFlag(lead.country)} ${lead.country}`,
+    LEAD_TYPE_LABEL[lead.type],
+    lead.contactPerson,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <div className="mb-6 flex flex-col gap-4">
+      <Link href={`/${ws}/leads`} className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> Leads
+      </Link>
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div className="min-w-0">
+          <dl className="-ml-1 [&_dd]:text-xl [&_dd]:font-semibold md:[&_dd]:text-2xl">
+            <EditableField
+              label="Business name"
+              kind="text"
+              value={lead.businessName}
+              onSave={(v) => (v ? saveField({ businessName: String(v) }) : Promise.resolve(false))}
+              className="grid-cols-1 py-0 sm:grid-cols-1 [&>dt]:sr-only [&_button]:text-xl md:[&_button]:text-2xl"
+            />
+          </dl>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            {subtitle && <span>{subtitle}</span>}
+            <FlagBadges doNotContact={lead.doNotContact} emailBounced={lead.emailBounced} />
+          </div>
+        </div>
+
+        <Select
+          value={status}
+          onValueChange={(v) => {
+            const to = v as LeadStatus;
+            if (to === "LOST") setLostOpen(true);
+            else commitStatus(to);
+          }}
+        >
+          <SelectTrigger className="w-44" aria-label="Status">
+            <StatusBadge status={status} />
+          </SelectTrigger>
+          <SelectContent>
+            {LEAD_STATUSES.map((s) => (
+              <SelectItem key={s} value={s}>
+                <StatusBadge status={s} />
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Soon label="Send email" icon={<Mail className="size-4" />} phase={3} />
+        <Button size="sm" variant="outline" onClick={() => setLogType("DM_SENT")}>
+          <Send className="size-4" /> Log DM
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setLogType("WHATSAPP")}>
+          <MessageSquare className="size-4" /> Log WhatsApp
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setLogType("CALL")}>
+          <Phone className="size-4" /> Log call
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setLogType("NOTE")}>
+          <NotebookPen className="size-4" /> Add note
+        </Button>
+        <WhatsAppButton
+          ws={ws}
+          leadId={lead.id}
+          phone={lead.phone}
+          contactPerson={lead.contactPerson}
+          businessName={lead.businessName}
+          productInterest={lead.productInterest}
+        />
+        <Soon label="Create quote" icon={<FileText className="size-4" />} phase={6} />
+        <Soon label="Mark sample sent" icon={<Package className="size-4" />} phase={6} />
+      </div>
+
+      <LogActivityDialog ws={ws} leadId={lead.id} type={logType} onClose={() => setLogType(null)} />
+      <LostReasonDialog
+        open={lostOpen}
+        businessName={lead.businessName}
+        onCancel={() => setLostOpen(false)}
+        onConfirm={(reason) => {
+          setLostOpen(false);
+          commitStatus("LOST", reason);
+        }}
+      />
+      <span className="sr-only" aria-live="polite">
+        Status: {LEAD_STATUS_LABEL[status]}
+      </span>
+    </div>
+  );
+}
+
+function Soon({ label, icon, phase }: { label: string; icon: React.ReactNode; phase: number }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0}>
+          <Button size="sm" variant="outline" disabled>
+            {icon} {label}
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>Coming in phase {phase}</TooltipContent>
+    </Tooltip>
+  );
+}

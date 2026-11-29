@@ -1,0 +1,630 @@
+// Hunar CRM — Prisma schema
+//
+// Constraints that Prisma can't express live as raw SQL in the migrations and are
+// guarded by tests/migrations.test.ts:
+//   • "SequenceEnrollment_one_active_per_lead": UNIQUE ("leadId") WHERE status = 'ACTIVE'
+//   • "Suppression_email_or_domain": CHECK (email IS NOT NULL OR domain IS NOT NULL)
+// If `prisma migrate dev` ever generates a DROP for either, delete that line from the
+// generated migration before applying it (the test will fail otherwise).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection (runtime)
+  directUrl = env("DIRECT_URL") // direct connection (migrations)
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum UserRole {
+  OWNER
+  MEMBER
+}
+
+enum LeadType {
+  GYM
+  BRAND
+  SHOP
+  DISTRIBUTOR
+  AMAZON_SELLER
+  FITNESS_STUDIO
+  BARBER_SHOP
+  SALON
+  DENTAL_SUPPLIER
+  OTHER
+}
+
+enum LeadSource {
+  INSTAGRAM
+  GOOGLE
+  IMPORTYETI
+  AMAZON
+  ETSY
+  LINKEDIN
+  REFERRAL
+  TRADE_FAIR
+  OTHER
+}
+
+enum LeadStatus {
+  NOT_CONTACTED
+  MESSAGED
+  REPLIED
+  QUOTED
+  SAMPLE_SENT
+  ORDER
+  LOST
+}
+
+enum Channel {
+  INSTAGRAM_DM
+  EMAIL
+  WHATSAPP
+  PHONE
+  OTHER
+}
+
+enum ActivityType {
+  DM_SENT
+  EMAIL_SENT
+  EMAIL_REPLY
+  WHATSAPP
+  CALL
+  NOTE
+  STATUS_CHANGE
+  QUOTE_SENT
+  SAMPLE_SENT
+}
+
+enum TemplateCategory {
+  FIRST_TOUCH
+  FOLLOW_UP
+  QUOTE
+  SAMPLE
+  THANK_YOU
+}
+
+enum StepChannel {
+  EMAIL
+  DM_TASK
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  STOPPED_REPLIED
+  STOPPED_MANUAL
+}
+
+enum EmailDirection {
+  OUT
+  IN
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+  BOUNCED
+  RECEIVED
+}
+
+enum DmTaskStatus {
+  PENDING
+  SENT
+  SKIPPED
+}
+
+enum SuppressionReason {
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINT
+  MANUAL
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum OrderStatus {
+  CONFIRMED
+  IN_PRODUCTION
+  QC
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum Currency {
+  USD
+  PKR
+}
+
+enum PostType {
+  IMAGE
+  CAROUSEL
+  REEL
+  STORY
+}
+
+enum PostStatus {
+  IDEA
+  READY
+  POSTED
+}
+
+enum AiKind {
+  FIRST_LINE
+  REPLY_DRAFT
+  CAPTION
+}
+
+// ───────────────────────── Auth / team ─────────────────────────
+// Login is allowed for ALLOWED_EMAILS (env, always OWNER) plus active User rows
+// added in Settings → Team. Sessions are JWT, so no adapter tables are needed.
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  name        String?
+  image       String?
+  role        UserRole  @default(MEMBER)
+  active      Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ───────────────────────────── Core ─────────────────────────────
+
+model Workspace {
+  id               String  @id @default(cuid())
+  name             String
+  handle           String  @unique // "thehunar.pk"
+  slug             String  @unique // "thehunar-pk" (URL segment)
+  description      String?
+  defaultSignature String? @db.Text
+  color            String  @default("#B8975A")
+  sortOrder        Int     @default(0)
+  dmDailyLimit     Int     @default(20)
+  archived         Boolean @default(false) // no hard delete from the UI
+
+  leads        Lead[]
+  templates    EmailTemplate[]
+  sequences    Sequence[]
+  dmTasks      DmTask[]
+  contentPosts ContentPost[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  workspaceId     String
+  businessName    String
+  type            LeadType   @default(OTHER)
+  country         String? // ISO-3166 alpha-2
+  timezone        String? // IANA override; otherwise derived from country
+  contactPerson   String?
+  instagram       String? // normalized handle: no "@", lowercase
+  email           String? // lowercase
+  website         String?
+  websiteDomain   String? // normalized host, for dedupe
+  phone           String? // E.164, for wa.me
+  followers       Int?
+  productInterest String?
+  estimatedQty    Int? // Excel "Quantity (pcs)"
+  quotedPriceUsd  Decimal?   @db.Decimal(10, 2) // Excel "Quoted Price (USD/pc)"
+  source          LeadSource @default(OTHER)
+  primaryChannel  Channel? // Excel "Channel"
+  status          LeadStatus @default(NOT_CONTACTED)
+  statusChangedAt DateTime   @default(now())
+  lostReason      String?
+  tags            String[]   @default([])
+  notes           String?    @db.Text
+  personalLine    String?    @db.Text // approved AI first line → {{personalLine}}
+  firstContactAt  DateTime?
+  lastContactAt   DateTime?
+  nextFollowUpAt  DateTime?
+  doNotContact    Boolean    @default(false)
+  unsubscribedAt  DateTime?
+  emailBounced    Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  workspace     Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  activities    Activity[]
+  emails        EmailMessage[]
+  enrollments   SequenceEnrollment[]
+  dmTasks       DmTask[]
+  quotes        Quote[]
+  samples       Sample[]
+  orders        Order[]
+  aiGenerations AiGeneration[]
+  suppressions  Suppression[]
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, nextFollowUpAt])
+  @@index([email])
+  @@index([instagram])
+  @@index([websiteDomain])
+  @@index([tags], type: Gin)
+}
+
+model Activity {
+  id             String       @id @default(cuid())
+  leadId         String
+  type           ActivityType
+  content        String?      @db.Text
+  metadata       Json? // e.g. { from: "MESSAGED", to: "REPLIED" }
+  createdByEmail String? // null = system / cron
+  createdAt      DateTime     @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+  @@index([type, createdAt])
+}
+
+// ─────────────────────────── Outreach ───────────────────────────
+
+model EmailTemplate {
+  id          String           @id @default(cuid())
+  workspaceId String
+  name        String
+  subject     String
+  body        String           @db.Text
+  category    TemplateCategory
+  archived    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  steps     SequenceStep[]
+  emails    EmailMessage[]
+
+  @@unique([workspaceId, name])
+}
+
+model Sequence {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  steps       SequenceStep[]
+  enrollments SequenceEnrollment[]
+
+  @@unique([workspaceId, name])
+}
+
+model SequenceStep {
+  id         String      @id @default(cuid())
+  sequenceId String
+  order      Int // 0-based
+  delayDays  Int // counted from enrollment start (Day 0 / 3 / 7 / 14)
+  channel    StepChannel
+  templateId String? // required when channel = EMAIL (enforced by Zod)
+  dmMessage  String?     @db.Text // optional DM script for DM_TASK steps
+
+  sequence Sequence       @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+  template EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  emails   EmailMessage[]
+  dmTasks  DmTask[]
+
+  @@unique([sequenceId, order])
+}
+
+model SequenceEnrollment {
+  id          String           @id @default(cuid())
+  leadId      String
+  sequenceId  String
+  currentStep Int              @default(0)
+  status      EnrollmentStatus @default(ACTIVE)
+  nextRunAt   DateTime?
+  threadId    String? // follow-ups reply in the same thread
+  startedAt   DateTime         @default(now())
+  completedAt DateTime?
+  stoppedAt   DateTime?
+  stopReason  String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  lead     Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  sequence Sequence       @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+  emails   EmailMessage[]
+  dmTasks  DmTask[]
+  // + raw SQL: "SequenceEnrollment_one_active_per_lead" UNIQUE ("leadId") WHERE status = 'ACTIVE'
+
+  @@index([status, nextRunAt])
+  @@index([leadId, status])
+}
+
+model EmailMessage {
+  id             String         @id @default(cuid())
+  leadId         String? // null = inbound mail not matched to a lead → "Unassigned" inbox
+  enrollmentId   String?
+  sequenceStepId String?
+  templateId     String?
+  direction      EmailDirection
+  fromEmail      String
+  fromName       String?
+  toEmail        String
+  subject        String
+  bodyHtml       String?        @db.Text
+  bodyText       String         @db.Text
+  messageId      String?        @unique // RFC 5322 Message-ID
+  inReplyTo      String?
+  threadId       String? // Gmail X-GM-THRID, or root Message-ID
+  attachments    Json? // [{ kind: "quote", quoteId }]
+  status         EmailStatus
+  scheduledFor   DateTime? // queued send time (random gaps)
+  sentAt         DateTime?
+  receivedAt     DateTime?
+  linkedAt       DateTime? // when an unassigned inbound mail was linked to a lead
+  attempts       Int            @default(0)
+  error          String?        @db.Text
+  createdAt      DateTime       @default(now())
+
+  lead         Lead?               @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  enrollment   SequenceEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  sequenceStep SequenceStep?       @relation(fields: [sequenceStepId], references: [id], onDelete: SetNull)
+  template     EmailTemplate?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  aiDrafts     AiGeneration[]
+
+  @@index([status, scheduledFor])
+  @@index([direction, sentAt])
+  @@index([direction, leadId])
+  @@index([leadId, createdAt])
+  @@index([threadId])
+}
+
+// Checked by the scheduler before every send. "stop"/unsubscribe replies and hard
+// bounces add rows here. Exactly one of email/domain is normally set.
+model Suppression {
+  id        String            @id @default(cuid())
+  email     String?           @unique // lowercase
+  domain    String?           @unique // lowercase, no "www."
+  reason    SuppressionReason
+  note      String?
+  leadId    String?
+  createdAt DateTime          @default(now())
+
+  lead Lead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  // + raw SQL: "Suppression_email_or_domain" CHECK (email IS NOT NULL OR domain IS NOT NULL)
+}
+
+model DmTask {
+  id             String       @id @default(cuid())
+  workspaceId    String
+  leadId         String
+  enrollmentId   String?
+  sequenceStepId String?
+  dueAt          DateTime
+  message        String?      @db.Text
+  status         DmTaskStatus @default(PENDING)
+  sentAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  workspace    Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  lead         Lead                @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  enrollment   SequenceEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  sequenceStep SequenceStep?       @relation(fields: [sequenceStepId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status, dueAt])
+  @@index([status, sentAt])
+}
+
+// ───────────────────────────── Sales ─────────────────────────────
+
+model Quote {
+  id         String      @id @default(cuid())
+  number     String      @unique // Q-2026-0001 (via Counter)
+  leadId     String
+  items      Json // QuoteItem[]: { product, description?, qty, unitPriceUsd }
+  totalUsd   Decimal     @db.Decimal(12, 2)
+  validUntil DateTime?
+  status     QuoteStatus @default(DRAFT)
+  terms      String?     @db.Text
+  pdfUrl     String?
+  sentAt     DateTime?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  lead   Lead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([leadId])
+}
+
+model Sample {
+  id             String    @id @default(cuid())
+  leadId         String
+  supplierId     String?
+  product        String
+  cost           Decimal?  @db.Decimal(12, 2)
+  costCurrency   Currency  @default(PKR)
+  courier        String?
+  trackingNumber String?
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  feedback       String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  lead     Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
+  @@index([leadId])
+  @@index([deliveredAt])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  number         String      @unique // HO-2026-0001 (via Counter)
+  leadId         String
+  quoteId        String?
+  supplierId     String?
+  // OrderItem[]: { product, qty, unitPriceUsd, supplierProductId?, supplierCostPkr }
+  items          Json
+  usdToPkrRate   Decimal     @db.Decimal(10, 4) // frozen at creation → historical margins
+  totalUsd       Decimal     @db.Decimal(12, 2)
+  advancePaidUsd Decimal     @default(0) @db.Decimal(12, 2)
+  advancePaidAt  DateTime?
+  balancePaidUsd Decimal     @default(0) @db.Decimal(12, 2)
+  balancePaidAt  DateTime?
+  // outstanding = totalUsd - advancePaidUsd - balancePaidUsd (computed)
+  status         OrderStatus @default(CONFIRMED)
+  courier        String?
+  trackingNumber String?
+  dueDate        DateTime?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  notes          String?     @db.Text
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  lead     Lead      @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  quote    Quote?    @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
+  @@index([status, dueDate])
+  @@index([leadId])
+}
+
+model Supplier {
+  id            String   @id @default(cuid())
+  name          String
+  contactPerson String?
+  phone         String?
+  location      String?
+  qualityRating Int? // 1–5 (enforced by Zod)
+  notes         String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  products SupplierProduct[]
+  samples  Sample[]
+  orders   Order[]
+}
+
+model SupplierProduct {
+  id            String   @id @default(cuid())
+  supplierId    String
+  name          String // "16oz PU boxing glove"
+  category      String?
+  moq           Int?
+  price50Pkr    Decimal? @db.Decimal(12, 2)
+  price100Pkr   Decimal? @db.Decimal(12, 2)
+  price300Pkr   Decimal? @db.Decimal(12, 2)
+  sampleCostPkr Decimal? @db.Decimal(12, 2)
+  leadTimeDays  Int?
+  notes         String?
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, name])
+  @@index([name])
+}
+
+// ──────────────────────────── Content ────────────────────────────
+
+model ContentPost {
+  id           String     @id @default(cuid())
+  workspaceId  String
+  scheduledFor DateTime?
+  postedAt     DateTime?
+  type         PostType
+  product      String?
+  caption      String?    @db.Text
+  hashtags     String[]   @default([])
+  status       PostStatus @default(IDEA)
+  likes        Int        @default(0)
+  comments     Int        @default(0)
+  dmsReceived  Int        @default(0)
+  mediaUrls    String[]   @default([])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  aiGenerations AiGeneration[]
+
+  @@index([workspaceId, scheduledFor])
+}
+
+// ──────────────────────────── System ────────────────────────────
+
+model Settings {
+  id                    Int       @id @default(1) // singleton
+  fromName              String    @default("Hunar")
+  dailyEmailLimit       Int       @default(30)
+  sendWindowStartHour   Int       @default(9) // recipient-local
+  sendWindowEndHour     Int       @default(17)
+  minGapMinutes         Int       @default(2)
+  maxGapMinutes         Int       @default(6)
+  warmupMode            Boolean   @default(false)
+  warmupStartedAt       DateTime?
+  warmupStartVolume     Int       @default(10)
+  warmupWeeklyIncrement Int       @default(5)
+  signature             String?   @db.Text // fallback when a workspace has none
+  unsubscribeText       String    @default("Not relevant? Just reply \"stop\" and I won't email again.")
+  usdToPkrRate          Decimal   @default(280) @db.Decimal(10, 4)
+  businessTimezone      String    @default("Asia/Karachi") // defines "today" for counters
+  updatedAt             DateTime  @updatedAt
+}
+
+// Atomic document numbering: Q-2026-0001, HO-2026-0001.
+model Counter {
+  key   String // "Q" | "HO"
+  year  Int
+  value Int    @default(0)
+
+  @@id([key, year])
+}
+
+model AiGeneration {
+  id             String   @id @default(cuid())
+  kind           AiKind
+  inputHash      String   @unique // sha256(kind + model + normalized inputs)
+  provider       String
+  model          String
+  output         String   @db.Text
+  leadId         String?
+  emailMessageId String?
+  contentPostId  String?
+  createdAt      DateTime @default(now())
+
+  lead         Lead?         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  emailMessage EmailMessage? @relation(fields: [emailMessageId], references: [id], onDelete: Cascade)
+  contentPost  ContentPost?  @relation(fields: [contentPostId], references: [id], onDelete: Cascade)
+}
+
+model InboxCursor {
+  id           String    @id // "imap:thehunar.official@gmail.com"
+  uidValidity  BigInt?
+  lastUid      Int       @default(0)
+  lastPolledAt DateTime?
+  lastError    String?
+}
+
+model CronRun {
+  id         String    @id @default(cuid())
+  job        String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  ok         Boolean?
+  summary    Json?
+
+  @@index([job, startedAt])
+}

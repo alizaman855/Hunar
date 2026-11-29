@@ -1,0 +1,48 @@
+import type { ActivityType } from "@prisma/client";
+import { ArrowRightLeft, FileText, Mail, MailOpen, MessageCircle, NotebookPen, Package, Phone, Send } from "lucide-react";
+import { formatDateTime } from "@/lib/format";
+import { ACTIVITY_LABEL } from "@/features/leads/constants";
+import type { LeadDetail } from "@/features/leads/queries";
+
+const ICON: Record<ActivityType, React.ComponentType<{ className?: string }>> = {
+  DM_SENT: Send,
+  EMAIL_SENT: Mail,
+  EMAIL_REPLY: MailOpen,
+  WHATSAPP: MessageCircle,
+  CALL: Phone,
+  NOTE: NotebookPen,
+  STATUS_CHANGE: ArrowRightLeft,
+  QUOTE_SENT: FileText,
+  SAMPLE_SENT: Package,
+};
+
+export function ActivityTimeline({ activities, tz }: { activities: LeadDetail["activities"]; tz: string }) {
+  if (!activities.length) {
+    return <p className="py-8 text-center text-sm text-muted-foreground">No activity yet.</p>;
+  }
+
+  return (
+    <ol className="relative flex flex-col gap-4 before:absolute before:top-2 before:bottom-2 before:left-[15px] before:w-px before:bg-border">
+      {activities.map((a) => {
+        const Icon = ICON[a.type];
+        return (
+          <li key={a.id} className="relative flex gap-3">
+            <span className="z-10 grid size-8 shrink-0 place-items-center rounded-full border bg-card">
+              <Icon className="size-3.5 text-gold" />
+            </span>
+            <div className="min-w-0 flex-1 pt-1">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                <span className="font-medium">{ACTIVITY_LABEL[a.type]}</span>
+                <time dateTime={a.createdAt.toISOString()} className="text-xs text-muted-foreground">
+                  {formatDateTime(a.createdAt, tz)}
+                </time>
+                <span className="text-xs text-muted-foreground">{a.createdByEmail ? `· ${a.createdByEmail.split("@")[0]}` : "· system"}</span>
+              </p>
+              {a.content && <p className="mt-0.5 text-sm whitespace-pre-wrap text-muted-foreground">{a.content}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
