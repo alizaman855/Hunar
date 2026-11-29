@@ -313,7 +313,7 @@ model SequenceStep {
   id         String      @id @default(cuid())
   sequenceId String
   order      Int // 0-based
-  delayDays  Int // counted from enrollment start (Day 0 / 3 / 7 / 14)
+  delayDays  Int // days after the PREVIOUS step was actually sent; step 0 runs on activation
   channel    StepChannel
   templateId String? // required when channel = EMAIL (enforced by Zod)
   dmMessage  String?     @db.Text // optional DM script for DM_TASK steps
@@ -331,6 +331,7 @@ model SequenceEnrollment {
   leadId      String
   sequenceId  String
   currentStep Int              @default(0)
+  lastStepAt  DateTime? // actual send time of the last completed step
   status      EnrollmentStatus @default(ACTIVE)
   nextRunAt   DateTime?
   threadId    String? // follow-ups reply in the same thread

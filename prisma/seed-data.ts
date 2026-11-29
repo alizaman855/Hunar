@@ -133,10 +133,11 @@ export function templatesFor(ws: SeedWorkspace): SeedTemplate[] {
 export const DEFAULT_SEQUENCE = {
   name: "Default outreach (4 steps)",
   description: "Day 0 first touch → Day 3 follow-up → Day 7 value follow-up → Day 14 final check-in",
+  // delayDays = days after the PREVIOUS step was actually sent (Day 0 / 3 / 7 / 14 when on time).
   steps: [
     { order: 0, delayDays: 0, template: "first" },
     { order: 1, delayDays: 3, template: "follow1" },
-    { order: 2, delayDays: 7, template: "follow2" },
-    { order: 3, delayDays: 14, template: "final" },
+    { order: 2, delayDays: 4, template: "follow2" },
+    { order: 3, delayDays: 7, template: "final" },
   ] satisfies { order: number; delayDays: number; template: TemplateKey }[],
 };

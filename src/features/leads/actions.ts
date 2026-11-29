@@ -22,6 +22,7 @@ import {
   type LeadPatchInput,
 } from "@/features/leads/schemas";
 import { applyStatusChange } from "@/features/leads/status";
+import { initialNextRunAt } from "@/server/outreach/sequence-timing";
 
 function revalidateLeads(slug: string, leadId?: string) {
   revalidatePath(`/${slug}/leads`, "layout");
@@ -301,8 +302,9 @@ export type EnrollResult = {
 };
 
 /**
- * Enrolls leads in a sequence. The sequence runner (phase 4) picks up enrollments
- * whose nextRunAt has passed. Skips do-not-contact, suppressed, already-enrolled
+ * Enrolls leads in a sequence. Step 0 is due immediately; the phase 4 runner sends one
+ * step per enrollment per run and times each later step from the previous actual send
+ * (see sequence-timing.ts), so enrolling now can't cause a burst when the runner starts. Skips do-not-contact, suppressed, already-enrolled
  * leads, and leads without an email when the first step is an email.
  */
 export async function bulkEnroll(ws: string, ids: string[], sequenceId: string): Promise<ActionResult<EnrollResult>> {
@@ -347,7 +349,8 @@ export async function bulkEnroll(ws: string, ids: string[], sequenceId: string):
       currentStep: 0,
       status: "ACTIVE" as const,
       startedAt: now,
-      nextRunAt: addDays(now, firstStep.delayDays),
+      // Step 0 is due on activation; later steps are timed from each actual send.
+      nextRunAt: initialNextRunAt(now),
     })),
     skipDuplicates: true, // the one-active-per-lead index guards against races
   });

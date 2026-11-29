@@ -89,6 +89,36 @@ describe("SequenceEnrollment one-active-per-lead partial unique index", () => {
   });
 });
 
+describe("20261130000000_step_gaps data migration", () => {
+  it("converts cumulative step offsets to gaps and leaves non-cumulative sequences alone", async () => {
+    const files = migrationFiles();
+    const idx = files.findIndex((m) => m.name.endsWith("_step_gaps"));
+    expect(idx).toBeGreaterThan(0);
+
+    const fresh = new PGlite();
+    try {
+      for (const m of files.slice(0, idx)) await fresh.exec(m.sql);
+      await fresh.exec(`
+        INSERT INTO "Workspace" (id, name, handle, slug, "updatedAt") VALUES ('w', 'W', 'w', 'w', now());
+        INSERT INTO "Sequence" (id, "workspaceId", name, "updatedAt") VALUES ('cum', 'w', 'Cumulative', now()), ('odd', 'w', 'Odd', now());
+        INSERT INTO "SequenceStep" (id, "sequenceId", "order", "delayDays", channel) VALUES
+          ('c0', 'cum', 0, 0, 'EMAIL'), ('c1', 'cum', 1, 3, 'EMAIL'), ('c2', 'cum', 2, 7, 'EMAIL'), ('c3', 'cum', 3, 14, 'EMAIL'),
+          ('o0', 'odd', 0, 0, 'EMAIL'), ('o1', 'odd', 1, 5, 'EMAIL'), ('o2', 'odd', 2, 2, 'EMAIL');
+      `);
+      for (const m of files.slice(idx)) await fresh.exec(m.sql);
+
+      const { rows } = await fresh.query<{ id: string; delayDays: number }>(
+        `SELECT id, "delayDays" FROM "SequenceStep" ORDER BY "sequenceId", "order"`,
+      );
+      const byId = Object.fromEntries(rows.map((r) => [r.id, r.delayDays]));
+      expect([byId.c0, byId.c1, byId.c2, byId.c3]).toEqual([0, 3, 4, 7]);
+      expect([byId.o0, byId.o1, byId.o2]).toEqual([0, 5, 2]); // not monotonic → untouched
+    } finally {
+      await fresh.close();
+    }
+  });
+});
+
 describe("Suppression email-or-domain check constraint", () => {
   it("rejects a suppression with neither email nor domain", async () => {
     await expect(

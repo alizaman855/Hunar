@@ -190,8 +190,17 @@ describe.skipIf(!DB_URL)("lead actions (integration)", () => {
     const leads = await db.lead.findMany({ where: { workspaceId: ws.pk!.id }, select: { id: true, businessName: true } });
     const ids = leads.map((l) => l.id);
 
+    const before = Date.now();
     const first = await bulkEnroll("thehunar-pk", ids, seq.id);
     if (!first.ok) throw new Error(first.error);
+    // Step 0 is due on activation (not offset by delayDays), nothing sent yet.
+    const enrollments = await db.sequenceEnrollment.findMany({ where: { sequenceId: seq.id } });
+    for (const e of enrollments) {
+      expect(e.currentStep).toBe(0);
+      expect(e.lastStepAt).toBeNull();
+      expect(e.nextRunAt!.getTime()).toBeGreaterThanOrEqual(before - 1_000);
+      expect(e.nextRunAt!.getTime()).toBeLessThanOrEqual(Date.now() + 1_000);
+    }
     // Real Gym is do-not-contact (suppressed at import); Status Test Gym is LOST but has email → enrolled.
     expect(first.data.skipped.doNotContact).toBeGreaterThanOrEqual(1);
 
