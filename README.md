@@ -6,7 +6,7 @@ Lead, outreach and order management for Hunar's three Instagram workspaces
 Next.js 15 (App Router, Server Actions) · TypeScript strict · Tailwind v4 + shadcn/ui ·
 PostgreSQL + Prisma 6 · single-password login · Upstash QStash for cron.
 
-> Status: **Phase 2** — leads table, Kanban pipeline, lead detail, activities, CSV/XLSX import & export.
+> Status: **Phase 3**: email templates, one-off sending with Undo, email log.
 > A full guide (Gmail app password, inbox polling, Resend, deployment) lands in phase 9.
 
 ## Local setup
@@ -71,11 +71,47 @@ The handlers are stubs until phases 3–4, so registering the schedules can wait
 | `npm run dev` | Dev server (Turbopack) |
 | `npm run build` / `start` | Production build / serve |
 | `npm run typecheck` / `lint` / `test` | tsc, ESLint, Vitest unit tests |
-| `npm run test:integration` | Server actions against a throwaway in-memory Postgres (PGlite + migrations) |
+| `npm run test:integration` | Server actions (leads, import, email sending) against a throwaway in-memory Postgres (PGlite + migrations) |
 | `npm run db:migrate` | `prisma migrate dev` |
 | `npm run db:deploy` | `prisma migrate deploy` (CI/production) |
 | `npm run db:seed` | Idempotent seed (never overwrites edits) |
 | `npm run db:studio` | Prisma Studio |
+
+## Email (Gmail SMTP)
+
+1. Turn on 2-Step Verification for the sending Google account, then create an App password
+   (Google Account → Security → 2-Step Verification → App passwords).
+2. In `.env`: `SMTP_USER=thehunar.official@gmail.com`, `SMTP_PASS=<16-character app password>`
+   (spaces optional), `EMAIL_PROVIDER=smtp`. Restart `npm run dev`.
+
+How sending works:
+
+- **Templates** (Outreach → Templates, per workspace) use `{{contactPerson}}`, `{{businessName}}`,
+  `{{productInterest}}`, `{{personalLine}}` and `{{signature}}`. The live preview renders them with a
+  real lead. Empty `{{contactPerson}}` falls back to "there". Other empty variables show a warning.
+  An empty `{{personalLine}}` or an unknown `{{variable}}` blocks sending.
+- **Send test to myself** (template editor and compose dialog) sends to `SMTP_USER` right away. It
+  is marked `[TEST]`, isn't linked to a lead and doesn't count toward the daily limit.
+- **Send email** on a lead: pick a template, edit it, preview it, send. The email waits 10 s
+  (**Undo** toast), then goes out. One compose window sends at most one email (idempotency key),
+  and each queued email is claimed atomically (`QUEUED → SENDING`), so double clicks, the
+  timer, "Send now" and the cron can't send it twice.
+- Each workspace has its own From name and signature (TheHunar / TheHunar Leather / Hunar
+  Instruments), all from the same mailbox, with Reply-To set to it. Every email has a text and an
+  HTML part. The HTML is plain looking: no images, no tracking, no generated links. Every email
+  ends with `Settings.unsubscribeText` and carries a `List-Unsubscribe: mailto:` header.
+- Leads that are suppressed, do not contact, bounced or have no email are refused with the reason.
+  They are checked again just before sending, in case they changed during the Undo window.
+- `Settings.dailyEmailLimit` applies to one-off sends ("X of Y sent today"). "Today" is measured
+  in `Settings.businessTimezone`.
+- After a successful send: an `EMAIL_SENT` activity is logged, `lastContactAt` is set,
+  `NOT_CONTACTED → MESSAGED`, and `nextFollowUpAt` is set to 3 days later.
+- If the tab closes during the Undo window, the email stays `QUEUED`. Send it from **Email
+  log → Send now**, or let `/api/cron/send-queue` pick it up.
+- **Email log** (Outreach → Email log, also in the All workspaces view) lists outgoing mail with
+  filters and shows the exact HTML and text sent, plus any error.
+
+Switch to Resend later with `EMAIL_PROVIDER=resend` and `RESEND_API_KEY` (`src/server/email/resend.ts`).
 
 ## Importing the tracker
 
@@ -95,6 +131,21 @@ Leads → **Import** accepts `.xlsx`, `.xls`, `.ods` and `.csv`.
   checks run again at commit time.
 - Imported `Messaged` leads get `nextFollowUpAt = first contact + 3 days`.
 - Export (bulk bar → Export) writes the same columns and labels, so a file can be re-imported.
+
+## Dependency audit
+
+`npm audit` reports 3 high-severity advisories, all from one transitive package:
+`deepmerge-ts < 8` used by `@prisma/config` inside the **Prisma CLI**. The CLI runs only at
+development and build time (`prisma generate`, `migrate`, `db seed`). It isn't part of the running
+app, which uses `@prisma/client`, and it only merges our own config files, so the
+stack-exhaustion bug isn't reachable from outside. The fix needs Prisma 7 (a major upgrade with a
+new config format), so it's deferred to a later dedicated upgrade.
+
+Fixed without major upgrades, via `overrides` in `package.json`:
+- `postcss` 8.4.31 → 8.5.34 (Next.js's bundled copy, used at build time for CSS)
+- `effect` 3.21.0 → 3.22.5 (inside the Prisma CLI)
+
+The `prisma` CLI and `shadcn` are now devDependencies.
 
 ## Database notes
 

@@ -13,7 +13,8 @@ export const WORKSPACE_ONLY_SECTIONS = new Set(["leads", "outreach", "quotes", "
  */
 export function switchWorkspacePath(pathname: string, targetSlug: string): string {
   const [section = "dashboard", ...rest] = pathname.split("/").filter(Boolean).slice(1);
-  if (targetSlug === ALL_WORKSPACES && WORKSPACE_ONLY_SECTIONS.has(section)) {
+  const crossWorkspace = section === "outreach" && ALL_VIEW_OUTREACH.has(rest[0] ?? "");
+  if (targetSlug === ALL_WORKSPACES && WORKSPACE_ONLY_SECTIONS.has(section) && !crossWorkspace) {
     return `/${ALL_WORKSPACES}/dashboard`;
   }
   const staticRest: string[] = [];
@@ -23,6 +24,9 @@ export function switchWorkspacePath(pathname: string, targetSlug: string): strin
   }
   return `/${[targetSlug, section, ...staticRest].join("/")}`;
 }
+
+/** Outreach pages that also work in the "All workspaces" view. */
+const ALL_VIEW_OUTREACH = new Set(["emails", "unassigned"]);
 
 /** Sub-routes that exist in every workspace (as opposed to record ids). */
 const STATIC_SUBPATHS = new Set([

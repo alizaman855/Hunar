@@ -2,7 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, Mail, MessageSquare, NotebookPen, Package, Phone, Send } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquare, NotebookPen, Package, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { LeadStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { changeLeadStatus } from "@/features/leads/actions";
 import { LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL, type LoggableActivity } from "@/features/leads/constants";
 import type { LeadDetail } from "@/features/leads/queries";
+import type { SendContext } from "@/features/email/send";
+import { ComposeEmailDialog } from "@/features/email/components/compose-email-dialog";
 import { countryFlag } from "@/lib/countries";
 import { EditableField } from "@/features/leads/components/detail/editable-field";
 import { LogActivityDialog } from "@/features/leads/components/detail/log-activity-dialog";
@@ -19,9 +21,9 @@ import { WhatsAppButton } from "@/features/leads/components/detail/whatsapp-butt
 import { LostReasonDialog } from "@/features/leads/components/lost-reason-dialog";
 import { FlagBadges, StatusBadge } from "@/features/leads/components/status-badge";
 
-type Props = { ws: string; lead: LeadDetail };
+type Props = { ws: string; lead: LeadDetail; emailCtx: SendContext };
 
-export function LeadHeader({ ws, lead }: Props) {
+export function LeadHeader({ ws, lead, emailCtx }: Props) {
   const saveField = useSaveField(ws, lead.id);
   const [status, setOptimisticStatus] = useOptimistic(lead.status);
   const [, startTransition] = useTransition();
@@ -88,7 +90,7 @@ export function LeadHeader({ ws, lead }: Props) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Soon label="Send email" icon={<Mail className="size-4" />} phase={3} />
+        <ComposeEmailDialog ws={ws} leadId={lead.id} businessName={lead.businessName} ctx={emailCtx} />
         <Button size="sm" variant="outline" onClick={() => setLogType("DM_SENT")}>
           <Send className="size-4" /> Log DM
         </Button>

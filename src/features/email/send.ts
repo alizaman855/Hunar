@@ -1,0 +1,202 @@
+import "server-only";
+import type { Prisma, Workspace } from "@prisma/client";
+import { addDays, startOfTodayIn } from "@/lib/dates";
+import { ADMIN_ACTOR } from "@/lib/session";
+import { db } from "@/server/db";
+import { getEmailProvider, isEmailConfigured, senderAddress } from "@/server/email";
+import { EmailSendError, type OutgoingEmail } from "@/server/email/provider";
+import { getSettings } from "@/server/settings";
+import { FIRST_FOLLOW_UP_DAYS } from "@/features/leads/constants";
+import { suppressionLookup } from "@/features/leads/dedupe";
+import { applyStatusChange } from "@/features/leads/status";
+import { sendBlock, type SendBlock, type TemplateVars } from "@/features/email/render";
+
+/** Seconds between "Send" and the email actually going out (the Undo window). */
+export const UNDO_SECONDS = 10;
+
+/** Outreach emails counted against dailyEmailLimit today (tests excluded). */
+export async function countSentToday(tz: string, client: Prisma.TransactionClient = db): Promise<number> {
+  return client.emailMessage.count({
+    where: {
+      direction: "OUT",
+      isTest: false,
+      status: { in: ["QUEUED", "SENDING", "SENT"] },
+      createdAt: { gte: startOfTodayIn(tz) },
+    },
+  });
+}
+
+export function signatureFor(workspace: Pick<Workspace, "defaultSignature">, fallback: string | null): string {
+  return workspace.defaultSignature?.trim() || fallback?.trim() || "";
+}
+
+type LeadForVars = {
+  contactPerson: string | null;
+  businessName: string;
+  productInterest: string | null;
+  personalLine: string | null;
+};
+
+export function varsFor(lead: LeadForVars, signature: string): TemplateVars {
+  return {
+    contactPerson: lead.contactPerson,
+    businessName: lead.businessName,
+    productInterest: lead.productInterest,
+    personalLine: lead.personalLine,
+    signature,
+  };
+}
+
+export async function blockFor(lead: { email: string | null; websiteDomain: string | null; doNotContact: boolean; emailBounced: boolean }): Promise<SendBlock | null> {
+  const suppressed = (await suppressionLookup([lead]))(lead);
+  return sendBlock(lead, suppressed);
+}
+
+/** Everything the compose dialog needs for one lead. */
+export async function getSendContext(workspace: Workspace, lead: LeadForVars & { email: string | null; websiteDomain: string | null; doNotContact: boolean; emailBounced: boolean }) {
+  const settings = await getSettings();
+  const [templates, sentToday, block] = await Promise.all([
+    db.emailTemplate.findMany({
+      where: { workspaceId: workspace.id, archived: false },
+      select: { id: true, name: true, subject: true, body: true, category: true },
+      orderBy: [{ category: "asc" }, { name: "asc" }],
+    }),
+    countSentToday(settings.businessTimezone),
+    blockFor(lead),
+  ]);
+  const signature = signatureFor(workspace, settings.signature);
+  return {
+    templates,
+    vars: varsFor(lead, signature),
+    block,
+    toEmail: lead.email,
+    fromName: workspace.fromName,
+    fromAddress: senderAddress(),
+    unsubscribeText: settings.unsubscribeText,
+    sentToday,
+    dailyLimit: settings.dailyEmailLimit,
+    configured: isEmailConfigured(),
+    undoSeconds: UNDO_SECONDS,
+  };
+}
+export type SendContext = Awaited<ReturnType<typeof getSendContext>>;
+
+export function outgoingFrom(message: {
+  fromName: string | null;
+  fromEmail: string;
+  toEmail: string;
+  subject: string;
+  bodyText: string;
+  bodyHtml: string | null;
+}): OutgoingEmail {
+  return {
+    from: { name: message.fromName ?? "Hunar", address: message.fromEmail },
+    to: message.toEmail,
+    replyTo: message.fromEmail,
+    subject: message.subject,
+    text: message.bodyText,
+    html: message.bodyHtml ?? message.bodyText,
+    // Lets mail apps offer a one-click "unsubscribe" that emails us; replies saying
+    // "unsubscribe"/"stop" are handled by inbox polling (phase 4).
+    headers: { "List-Unsubscribe": `<mailto:${message.fromEmail}?subject=unsubscribe>` },
+  };
+}
+
+export type DispatchResult =
+  | { status: "SENT"; messageId: string }
+  | { status: "FAILED"; error: string }
+  | { status: "SKIPPED"; reason: string };
+
+/**
+ * Sends a queued email exactly once. The QUEUED → SENDING claim is atomic, so the
+ * browser's undo timer, "Send now" in the log and the send-queue cron can all call
+ * this without ever sending twice. Re-checks the lead before sending (it may have
+ * been marked do-not-contact during the undo window).
+ */
+export async function dispatchEmail(id: string, now: Date = new Date()): Promise<DispatchResult> {
+  const claimed = await db.emailMessage.updateMany({
+    where: { id, status: "QUEUED", direction: "OUT", scheduledFor: { lte: now } },
+    data: { status: "SENDING", attempts: { increment: 1 } },
+  });
+  if (claimed.count === 0) {
+    const current = await db.emailMessage.findUnique({ where: { id }, select: { status: true, scheduledFor: true } });
+    if (!current) return { status: "SKIPPED", reason: "This email was cancelled." };
+    if (current.status === "QUEUED") return { status: "SKIPPED", reason: "Not due yet." };
+    return { status: "SKIPPED", reason: `Already ${current.status.toLowerCase()}.` };
+  }
+
+  const message = await db.emailMessage.findUniqueOrThrow({ where: { id }, include: { lead: true } });
+
+  if (message.lead) {
+    const block = await blockFor(message.lead);
+    if (block) {
+      await db.emailMessage.update({ where: { id }, data: { status: "FAILED", error: `Not sent: ${block.message}` } });
+      return { status: "FAILED", error: block.message };
+    }
+  }
+
+  try {
+    const { messageId } = await getEmailProvider().send(outgoingFrom(message));
+    const sentAt = new Date();
+    await db.$transaction(async (tx) => {
+      await tx.emailMessage.update({
+        where: { id },
+        data: { status: "SENT", sentAt, messageId, threadId: message.threadId ?? messageId, error: null },
+      });
+      if (message.lead && !message.isTest) await applySentEffects(tx, message.lead, message.subject, id, sentAt);
+    });
+    return { status: "SENT", messageId };
+  } catch (error) {
+    const text = error instanceof EmailSendError ? error.message : `Sending failed: ${error instanceof Error ? error.message : String(error)}`;
+    console.error(`[email] send ${id} failed`, error);
+    await db.emailMessage.update({ where: { id }, data: { status: "FAILED", error: text } });
+    return { status: "FAILED", error: text };
+  }
+}
+
+/** EMAIL_SENT activity, contact dates, NOT_CONTACTED → MESSAGED, follow-up in 3 days. */
+async function applySentEffects(
+  tx: Prisma.TransactionClient,
+  lead: { id: string; status: Parameters<typeof applyStatusChange>[1]["status"]; firstContactAt: Date | null; nextFollowUpAt: Date | null; primaryChannel: string | null },
+  subject: string,
+  emailId: string,
+  sentAt: Date,
+) {
+  await tx.activity.create({
+    data: { leadId: lead.id, type: "EMAIL_SENT", content: subject, metadata: { emailId }, createdByEmail: ADMIN_ACTOR },
+  });
+  await tx.lead.update({
+    where: { id: lead.id },
+    data: {
+      lastContactAt: sentAt,
+      firstContactAt: lead.firstContactAt ?? sentAt,
+      ...(lead.primaryChannel ? {} : { primaryChannel: "EMAIL" as const }),
+    },
+  });
+  if (lead.status === "NOT_CONTACTED") {
+    await applyStatusChange(tx, { ...lead, firstContactAt: lead.firstContactAt ?? sentAt }, "MESSAGED", {
+      userEmail: ADMIN_ACTOR,
+      via: "email",
+      now: sentAt,
+    });
+  }
+  await tx.lead.update({ where: { id: lead.id }, data: { nextFollowUpAt: addDays(sentAt, FIRST_FOLLOW_UP_DAYS) } });
+}
+
+/** Dispatches every queued email whose undo window has passed (send-queue cron). */
+export async function dispatchDueEmails(limit = 20, now: Date = new Date()) {
+  const due = await db.emailMessage.findMany({
+    where: { status: "QUEUED", direction: "OUT", scheduledFor: { lte: now } },
+    select: { id: true },
+    orderBy: { scheduledFor: "asc" },
+    take: limit,
+  });
+  const results = { sent: 0, failed: 0, skipped: 0 };
+  for (const { id } of due) {
+    const r = await dispatchEmail(id, now);
+    if (r.status === "SENT") results.sent++;
+    else if (r.status === "FAILED") results.failed++;
+    else results.skipped++;
+  }
+  return { due: due.length, ...results };
+}

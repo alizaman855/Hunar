@@ -21,6 +21,7 @@ async function main() {
         description: ws.description,
         color: ws.color,
         sortOrder: ws.sortOrder,
+        fromName: ws.fromName,
         defaultSignature: ws.signature,
       },
       update: {},

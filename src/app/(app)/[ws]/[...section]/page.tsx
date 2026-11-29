@@ -11,8 +11,6 @@ import { getWorkspaceContext, requireWorkspace } from "@/server/auth/guards";
  */
 const PHASE: Record<string, number> = {
   "/leads": 2,
-  "/outreach/templates": 3,
-  "/outreach/emails": 3,
   "/outreach/unassigned": 4,
   "/outreach/sequences": 4,
   "/outreach/dm-tasks": 5,

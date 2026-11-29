@@ -37,6 +37,11 @@ export function calendarDateIn(instant: Date, tz: string): CalendarDate {
   return { y: get("year"), m: get("month"), d: get("day") };
 }
 
+/** 00:00 today in `tz` — the start of "sent today" counters. */
+export function startOfTodayIn(tz: string, now: Date = new Date()): Date {
+  return zonedMidnight(calendarDateIn(now, tz), tz);
+}
+
 /** 23:59:59.999 today in `tz` — the cut-off for "follow-up due". */
 export function endOfTodayIn(tz: string, now: Date = new Date()): Date {
   const today = calendarDateIn(now, tz);

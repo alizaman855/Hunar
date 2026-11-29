@@ -37,7 +37,7 @@ export const NAV: NavGroup[] = [
     label: "Outreach",
     items: [
       { label: "DM tasks", href: "/outreach/dm-tasks", icon: MessageCircle, workspaceOnly: true },
-      { label: "Emails", href: "/outreach/emails", icon: Mail, workspaceOnly: true },
+      { label: "Email log", href: "/outreach/emails", icon: Mail },
       { label: "Unassigned inbox", href: "/outreach/unassigned", icon: Inbox },
       { label: "Sequences", href: "/outreach/sequences", icon: Repeat, workspaceOnly: true },
       { label: "Templates", href: "/outreach/templates", icon: FileText, workspaceOnly: true },

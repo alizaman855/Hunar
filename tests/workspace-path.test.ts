@@ -15,6 +15,8 @@ describe("switchWorkspacePath", () => {
   it("sends workspace-only sections to the dashboard in the All view", () => {
     expect(switchWorkspacePath("/thehunar-pk/leads", "all")).toBe("/all/dashboard");
     expect(switchWorkspacePath("/thehunar-pk/suppliers", "all")).toBe("/all/suppliers");
+    expect(switchWorkspacePath("/thehunar-pk/outreach/emails", "all")).toBe("/all/outreach/emails");
+    expect(switchWorkspacePath("/thehunar-pk/outreach/templates", "all")).toBe("/all/dashboard");
   });
 
   it("defaults to the dashboard", () => {

@@ -16,6 +16,7 @@ export type SeedWorkspace = {
   description: string;
   color: string;
   sortOrder: number;
+  fromName: string;
   signature: string;
   pitch: { offer: string; audience: string; sampleLine: string };
 };
@@ -23,12 +24,13 @@ export type SeedWorkspace = {
 export const WORKSPACES: SeedWorkspace[] = [
   {
     handle: "thehunar.pk",
+    fromName: "TheHunar",
     slug: "thehunar-pk",
     name: "Hunar — Leather & Fight Gear",
     description: "Main brand: leather jackets, boxing/MMA gloves and fight gear",
     color: "#B8975A",
     sortOrder: 0,
-    signature: "Hunar Team\nHunar · Sialkot, Pakistan\ninstagram.com/thehunar.pk",
+    signature: "TheHunar\nLeather & fight gear · Sialkot, Pakistan\ninstagram.com/thehunar.pk",
     pitch: {
       offer: "private-label boxing gloves, MMA gear and leather jackets",
       audience: "gyms and fight brands",
@@ -37,12 +39,13 @@ export const WORKSPACES: SeedWorkspace[] = [
   },
   {
     handle: "thehunarleather",
+    fromName: "TheHunar Leather",
     slug: "thehunarleather",
     name: "Hunar Leather (Outreach)",
     description: "Older page used for DM outreach",
     color: "#8C6A43",
     sortOrder: 1,
-    signature: "Hunar Team\nHunar Leather · Sialkot, Pakistan\ninstagram.com/thehunarleather",
+    signature: "TheHunar Leather\nLeather & fight gear · Sialkot, Pakistan\ninstagram.com/thehunarleather",
     pitch: {
       offer: "private-label leather jackets and fight gear",
       audience: "small brands and shops",
@@ -51,12 +54,13 @@ export const WORKSPACES: SeedWorkspace[] = [
   },
   {
     handle: "hunarinstruments",
+    fromName: "Hunar Instruments",
     slug: "hunarinstruments",
     name: "Hunar Instruments",
     description: "Barber, beauty & dental instruments",
     color: "#5E8C8A",
     sortOrder: 2,
-    signature: "Hunar Team\nHunar Instruments · Sialkot, Pakistan\ninstagram.com/hunarinstruments",
+    signature: "Hunar Instruments\nBarber, beauty & dental instruments · Sialkot, Pakistan\ninstagram.com/hunarinstruments",
     pitch: {
       offer: "barber, beauty and dental instruments with your branding",
       audience: "salons, barber suppliers and distributors",
