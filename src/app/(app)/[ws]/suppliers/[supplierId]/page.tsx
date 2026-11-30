@@ -8,7 +8,8 @@ import { getSupplier } from "@/features/suppliers/queries";
 import { formatPkr } from "@/features/sales/money";
 import { DeleteProductButton, ProductDialog, SupplierDialog, WhatsAppLink } from "@/features/suppliers/components/supplier-forms";
 import { stars } from "@/features/suppliers/format";
-import { EmptyState, Fact } from "@/features/sales/components/ledger";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Fact } from "@/features/sales/components/ledger";
 
 export const metadata: Metadata = { title: "Supplier" };
 

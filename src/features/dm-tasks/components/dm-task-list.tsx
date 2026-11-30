@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { renderTemplate } from "@/features/email/render";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import { markDmSent, skipDmTask } from "@/features/dm-tasks/actions";
 import type { DueDmTask } from "@/features/dm-tasks/queries";
 import { formatDate, relativeDue } from "@/lib/format";

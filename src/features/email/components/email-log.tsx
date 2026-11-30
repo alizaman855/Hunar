@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateTime } from "@/lib/format";
 import { cancelQueuedEmail, sendQueuedEmail } from "@/features/email/actions";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { EmailLogRow } from "@/features/email/queries";
 
 /** Dot color per email status (ledger status tokens). Used with <StatusDot>. */

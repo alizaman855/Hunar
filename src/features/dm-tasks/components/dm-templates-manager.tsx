@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { renderTemplate, type TemplateVars } from "@/features/email/render";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import { insertAtCursor, VariableChips } from "@/features/email/components/variable-chips";
 import { deleteDmTemplate, saveDmTemplate } from "@/features/dm-tasks/actions";
 

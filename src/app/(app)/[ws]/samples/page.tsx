@@ -12,7 +12,8 @@ import { getBusinessTimezone } from "@/server/settings";
 import { formatPkr } from "@/features/sales/money";
 import { countSamplesInTransit, listSamples } from "@/features/samples/queries";
 import { SampleDeliveryDialog } from "@/features/samples/components/sample-dialogs";
-import { EmptyState, segmentItem, segmentRail } from "@/features/sales/components/ledger";
+import { EmptyState } from "@/components/ui/empty-state";
+import { segmentItem, segmentRail } from "@/features/sales/components/ledger";
 
 export const metadata: Metadata = { title: "Samples" };
 

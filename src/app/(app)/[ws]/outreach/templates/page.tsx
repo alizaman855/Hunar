@@ -10,7 +10,7 @@ import { requireWorkspace } from "@/server/auth/guards";
 import { getBusinessTimezone } from "@/server/settings";
 import { countTemplates, listTemplates } from "@/features/templates/queries";
 import { TEMPLATE_CATEGORY_LABEL } from "@/features/templates/schemas";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Templates" };

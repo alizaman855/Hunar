@@ -14,7 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { createLeadFromInbound, dismissInbound, linkInboundToLead } from "@/features/inbox/actions";
 import type { LinkableLead, UnassignedRow } from "@/features/inbox/queries";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type Props = {
   rows: UnassignedRow[];

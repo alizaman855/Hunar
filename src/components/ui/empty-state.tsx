@@ -2,8 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Ledger empty state for the outreach pages: hairline-circle icon, section title,
- * one muted line and an optional secondary action. (Candidate for components/ui.)
+ * Ledger empty state: hairline-circle icon, section title, one muted line and an
+ * optional secondary action.
  */
 export function EmptyState({
   icon: Icon,

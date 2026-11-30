@@ -9,7 +9,7 @@ import { listProductOptions, listSuppliers } from "@/features/suppliers/queries"
 import { MarginCalculator } from "@/features/suppliers/components/margin-calculator";
 import { SupplierDialog, WhatsAppLink } from "@/features/suppliers/components/supplier-forms";
 import { stars } from "@/features/suppliers/format";
-import { EmptyState } from "@/features/sales/components/ledger";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = { title: "Suppliers" };
 

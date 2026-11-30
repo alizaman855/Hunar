@@ -13,7 +13,8 @@ import { round2 } from "@/features/sales/money";
 import { ORDER_STATUS_LABEL, ORDER_STATUSES } from "@/features/sales/schemas";
 import { OrderStatusPill } from "@/features/sales/components/status-pills";
 import { listOrders, type OrderFilter } from "@/features/orders/queries";
-import { EmptyState, Fact, segmentItem, segmentRail } from "@/features/sales/components/ledger";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Fact, segmentItem, segmentRail } from "@/features/sales/components/ledger";
 
 export const metadata: Metadata = { title: "Orders" };
 

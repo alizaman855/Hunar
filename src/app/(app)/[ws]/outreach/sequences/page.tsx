@@ -7,7 +7,7 @@ import { requireWorkspace } from "@/server/auth/guards";
 import { listSequences } from "@/features/sequences/queries";
 import { ENROLLMENT_STATUS_DOT, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
 import { StatusDot } from "@/components/ui/status-dot";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = { title: "Sequences" };
 

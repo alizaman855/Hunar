@@ -9,7 +9,7 @@ import { requireWorkspace } from "@/server/auth/guards";
 import { getBusinessTimezone } from "@/server/settings";
 import { listQuotes } from "@/features/quotes/server";
 import { QuoteStatusPill } from "@/features/sales/components/status-pills";
-import { EmptyState } from "@/features/sales/components/ledger";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = { title: "Quotes" };
 

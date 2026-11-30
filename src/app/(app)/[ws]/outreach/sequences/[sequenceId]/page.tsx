@@ -15,7 +15,7 @@ import { getSequenceDetail, type EnrollmentRow } from "@/features/sequences/quer
 import { ENROLLMENT_STATUS_DOT, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
 import { EnrollmentControls } from "@/features/sequences/components/enrollment-controls";
 import { StatusDot } from "@/components/ui/status-dot";
-import { EmptyState } from "@/features/email/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sequence" };
