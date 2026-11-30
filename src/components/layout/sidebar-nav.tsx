@@ -42,7 +42,7 @@ export function SidebarNav({ slug, isAllView, onNavigate }: Props) {
                     active && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
                   )}
                 >
-                  <Icon className={cn("size-4 shrink-0", active && "text-gold")} />
+                  <Icon className={cn("size-4 shrink-0", active && "text-leather")} />
                   {item.label}
                 </Link>
               );

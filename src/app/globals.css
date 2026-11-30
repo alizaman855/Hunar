@@ -7,6 +7,20 @@
 @theme inline {
   --color-background: var(--background);
   --color-gold: var(--gold);
+  --color-leather: var(--leather);
+  --color-bar: var(--bar);
+  --color-tone-ink: var(--tone-ink);
+  --color-tone-ink-soft: var(--tone-ink-soft);
+  --color-tone-ochre: var(--tone-ochre);
+  --color-tone-ochre-soft: var(--tone-ochre-soft);
+  --color-tone-tan: var(--tone-tan);
+  --color-tone-tan-soft: var(--tone-tan-soft);
+  --color-tone-saddle: var(--tone-saddle);
+  --color-tone-saddle-soft: var(--tone-saddle-soft);
+  --color-tone-olive: var(--tone-olive);
+  --color-tone-olive-soft: var(--tone-olive-soft);
+  --color-tone-oxblood: var(--tone-oxblood);
+  --color-tone-oxblood-soft: var(--tone-oxblood-soft);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -65,11 +79,26 @@
   --muted-foreground: #6b6458;
   --accent: #efe6d4;
   --accent-foreground: #1c1c1c;
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: #9b2c2c; /* oxblood */
   --border: #e6e0d4;
   --input: #e6e0d4;
   --ring: #b8975a;
   --gold: #8a6d35; /* gold for text on light surfaces (AA contrast) */
+  --leather: #6e4426; /* "you are here": active navigation */
+  --bar: #9c7a3c; /* chart bars: brand gold, 4:1 on cards */
+  /* Status tones (workshop materials). Text on -soft and on cards is >= 5.3:1. Never colour alone: always with a label. */
+  --tone-ink: #2e4a6e;
+  --tone-ink-soft: #e4ebf3;
+  --tone-ochre: #7d5300;
+  --tone-ochre-soft: #f5e8cc;
+  --tone-tan: #7d4b24;
+  --tone-tan-soft: #f2e5d6;
+  --tone-saddle: #5a2f17;
+  --tone-saddle-soft: #e8d6c4;
+  --tone-olive: #3e5b28;
+  --tone-olive-soft: #e2ead6;
+  --tone-oxblood: #8c2a2a;
+  --tone-oxblood-soft: #f4dfdb;
   --chart-1: #b8975a;
   --chart-2: #5e6b73;
   --chart-3: #8c7444;
@@ -102,11 +131,26 @@
   --muted-foreground: #a39e94;
   --accent: #33302a;
   --accent-foreground: #edeae4;
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: #e08a7d;
   --border: rgb(255 255 255 / 0.08);
   --input: rgb(255 255 255 / 0.12);
   --ring: #b8975a;
   --gold: #c9aa6e;
+  --leather: #c9956b;
+  --bar: #c9a35f;
+  /* Status tones (workshop materials). Text on -soft and on cards is >= 5.3:1. Never colour alone: always with a label. */
+  --tone-ink: #a8bfdc;
+  --tone-ink-soft: #223041;
+  --tone-ochre: #e2b65e;
+  --tone-ochre-soft: #3a2e15;
+  --tone-tan: #dcaa80;
+  --tone-tan-soft: #3b2b1d;
+  --tone-saddle: #c48a62;
+  --tone-saddle-soft: #2f2118;
+  --tone-olive: #a9c48c;
+  --tone-olive-soft: #25311f;
+  --tone-oxblood: #e4978b;
+  --tone-oxblood-soft: #3d2220;
   --chart-1: #b8975a;
   --chart-2: #8fa3ad;
   --chart-3: #d9c08f;

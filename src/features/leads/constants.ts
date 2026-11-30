@@ -28,12 +28,12 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
 /** Tailwind classes for status pills (readable in light and dark). */
 export const LEAD_STATUS_CLASS: Record<LeadStatus, string> = {
   NOT_CONTACTED: "bg-muted text-muted-foreground",
-  MESSAGED: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  REPLIED: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  QUOTED: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  SAMPLE_SENT: "bg-orange-500/15 text-orange-800 dark:text-orange-300",
-  ORDER: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  LOST: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  MESSAGED: "bg-tone-ink-soft text-tone-ink",
+  REPLIED: "bg-tone-ochre-soft text-tone-ochre",
+  QUOTED: "bg-tone-tan-soft text-tone-tan",
+  SAMPLE_SENT: "bg-tone-saddle-soft text-tone-saddle",
+  ORDER: "bg-tone-olive-soft text-tone-olive",
+  LOST: "bg-tone-oxblood-soft text-tone-oxblood",
 };
 
 export const LEAD_TYPES = [

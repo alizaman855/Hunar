@@ -41,7 +41,7 @@ export function DmTaskList({ ws, tasks, counters, templates, tz }: Props) {
       </div>
 
       {atLimit.length > 0 && (
-        <div role="alert" className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+        <div role="alert" className="flex items-start gap-2 rounded-md border border-tone-ochre/30 bg-tone-ochre-soft p-3 text-sm text-tone-ochre">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <p>
             Daily DM limit reached for {atLimit.map((c) => `@${c.handle}`).join(", ")}. Instagram may restrict accounts that send too many

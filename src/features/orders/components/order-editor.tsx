@@ -121,7 +121,7 @@ export function OrderEditor({ ws, order, today }: { ws: string; order: OrderEdit
             <dt className="text-muted-foreground">Paid</dt>
             <dd className="text-right tabular-nums">{formatUsd(advance + balance)}</dd>
             <dt className="font-medium">Outstanding</dt>
-            <dd className={cn("text-right font-semibold tabular-nums", due > 0 ? "text-amber-700 dark:text-amber-300" : due < 0 && "text-destructive")}>{formatUsd(due)}</dd>
+            <dd className={cn("text-right font-semibold tabular-nums", due > 0 ? "text-tone-ochre" : due < 0 && "text-destructive")}>{formatUsd(due)}</dd>
           </dl>
         </CardContent>
       </Card>

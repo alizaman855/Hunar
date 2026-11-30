@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 
 /**
  * Dependency-free charts for the dashboard (server-rendered).
- * One series each, so one hue (validated amber: #f2a600 light / #d28e05 dark) and no legend.
+ * One series each, so one hue (brand gold --bar: 4:1 light, 6.6:1 dark on cards) and no legend.
  * The light-mode amber is < 3:1 on white, so every chart has visible value labels and a
  * table view. Hover tooltips are CSS-only; hit areas are full-height columns.
  */
-const BAR = "bg-[#f2a600] dark:bg-[#d28e05]";
+const BAR = "bg-bar";
 
 export function StatTile({ label, value, sub, href }: { label: string; value: string; sub?: string; href?: string }) {
   const body = (

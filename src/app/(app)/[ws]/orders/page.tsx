@@ -85,7 +85,7 @@ export default async function OrdersPage({ params, searchParams }: Props) {
                   {formatUsd(o.profit.profit)}
                   {o.profit.marginPct !== null && <span className="ml-1 text-xs text-muted-foreground">{o.profit.marginPct}%</span>}
                 </TableCell>
-                <TableCell className={cn("text-right tabular-nums", o.outstandingUsd > 0 && o.status !== "CANCELLED" && "text-amber-700 dark:text-amber-300")}>
+                <TableCell className={cn("text-right tabular-nums", o.outstandingUsd > 0 && o.status !== "CANCELLED" && "text-tone-ochre")}>
                   {formatUsd(o.outstandingUsd)}
                 </TableCell>
                 <TableCell className="text-xs whitespace-nowrap text-muted-foreground">{formatDate(o.dueDate, tz)}</TableCell>

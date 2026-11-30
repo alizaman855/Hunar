@@ -65,7 +65,7 @@ export default async function SamplesPage({ params, searchParams }: Props) {
                 <TableCell className="text-sm">{[s.courier, s.trackingNumber].filter(Boolean).join(" · ") || "—"}</TableCell>
                 <TableCell className="text-xs whitespace-nowrap text-muted-foreground">{formatDate(s.sentAt, tz)}</TableCell>
                 <TableCell className="text-xs whitespace-nowrap">
-                  {s.deliveredAt ? formatDate(s.deliveredAt, tz) : <span className="font-medium text-amber-700 dark:text-amber-300">In transit</span>}
+                  {s.deliveredAt ? formatDate(s.deliveredAt, tz) : <span className="font-medium text-tone-saddle">In transit</span>}
                 </TableCell>
                 <TableCell className="max-w-xs truncate text-sm text-muted-foreground" title={s.feedback ?? undefined}>
                   {s.feedback ?? "—"}

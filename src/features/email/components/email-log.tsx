@@ -18,12 +18,12 @@ import { cancelQueuedEmail, sendQueuedEmail } from "@/features/email/actions";
 import type { EmailLogRow } from "@/features/email/queries";
 
 const STATUS_CLASS: Record<EmailStatus, string> = {
-  QUEUED: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  SENDING: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  SENT: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  FAILED: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
-  BOUNCED: "bg-orange-500/15 text-orange-800 dark:text-orange-300",
-  RECEIVED: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  QUEUED: "bg-tone-ink-soft text-tone-ink",
+  SENDING: "bg-tone-ink-soft text-tone-ink",
+  SENT: "bg-tone-olive-soft text-tone-olive",
+  FAILED: "bg-tone-oxblood-soft text-tone-oxblood",
+  BOUNCED: "bg-tone-oxblood-soft text-tone-oxblood",
+  RECEIVED: "bg-tone-ochre-soft text-tone-ochre",
 };
 const label = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 

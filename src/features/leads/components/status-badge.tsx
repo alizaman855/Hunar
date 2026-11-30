@@ -26,7 +26,7 @@ export function FlagBadges({ doNotContact, emailBounced }: { doNotContact: boole
         </span>
       )}
       {emailBounced && (
-        <span className="rounded bg-orange-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700 uppercase dark:text-orange-300">
+        <span className="rounded bg-tone-oxblood-soft px-1.5 py-0.5 text-[10px] font-semibold text-tone-oxblood uppercase">
           Bounced
         </span>
       )}

@@ -280,7 +280,7 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <CheckCircle2 className="size-10 text-emerald-500" />
+          <CheckCircle2 className="size-10 text-tone-olive" />
           <p className="text-lg font-medium">Import complete</p>
           <p className="text-sm text-muted-foreground">
             {result.created} created · {result.merged} merged · {result.skipped} skipped
@@ -386,7 +386,7 @@ function PreviewStep({
       <div className="flex flex-wrap items-center gap-2">
         {chip("all", "All", preview.rows.length)}
         {chip("new", "New", counts.new)}
-        {chip("duplicate", "Duplicates", counts.duplicate, counts.duplicate ? "text-amber-700 dark:text-amber-300" : undefined)}
+        {chip("duplicate", "Duplicates", counts.duplicate, counts.duplicate ? "text-tone-ochre" : undefined)}
         {chip("invalid", "Invalid", counts.invalid, counts.invalid ? "text-destructive" : undefined)}
         {counts.example > 0 && chip("example", "Examples", counts.example)}
         {counts.suppressed > 0 && chip("suppressed", "Suppressed", counts.suppressed, "text-destructive")}
@@ -497,8 +497,8 @@ function PreviewRowView({
       <TableCell className="align-top">
         <div className="flex flex-col gap-1 text-xs">
           <div className="flex flex-wrap gap-1">
-            {row.kind === "new" && <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">New</Badge>}
-            {row.kind === "duplicate" && <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300">Duplicate</Badge>}
+            {row.kind === "new" && <Badge className="bg-tone-olive-soft text-tone-olive">New</Badge>}
+            {row.kind === "duplicate" && <Badge className="bg-tone-ochre-soft text-tone-ochre">Duplicate</Badge>}
             {invalid && <Badge variant="destructive">Invalid</Badge>}
             {row.isExample && <Badge variant="outline">Example row</Badge>}
             {row.suppressed && (
@@ -522,14 +522,14 @@ function PreviewRowView({
               key={m.id}
               href={`/${m.workspaceSlug}/leads/${m.id}`}
               target="_blank"
-              className="inline-flex items-center gap-1 text-amber-800 hover:underline dark:text-amber-300"
+              className="inline-flex items-center gap-1 text-tone-ochre hover:underline"
             >
               Matches {m.businessName} (@{m.workspaceHandle}) on {m.matchedOn.join(", ")}
               <ExternalLink className="size-3" />
             </Link>
           ))}
           {row.fileMatch && (
-            <span className="text-amber-800 dark:text-amber-300">
+            <span className="text-tone-ochre">
               Same as {row.fileMatch.sheetName} row {row.fileMatch.rowNumber} in this file
             </span>
           )}

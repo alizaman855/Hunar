@@ -6,17 +6,17 @@ const pill = "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-mediu
 
 const QUOTE_CLASS: Record<QuoteStatus, string> = {
   DRAFT: "bg-muted text-muted-foreground",
-  SENT: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  ACCEPTED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  REJECTED: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  SENT: "bg-tone-ink-soft text-tone-ink",
+  ACCEPTED: "bg-tone-olive-soft text-tone-olive",
+  REJECTED: "bg-tone-oxblood-soft text-tone-oxblood",
 };
 
 const ORDER_CLASS: Record<OrderStatus, string> = {
-  CONFIRMED: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  IN_PRODUCTION: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  QC: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  SHIPPED: "bg-orange-500/15 text-orange-800 dark:text-orange-300",
-  DELIVERED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  CONFIRMED: "bg-tone-ink-soft text-tone-ink",
+  IN_PRODUCTION: "bg-tone-tan-soft text-tone-tan",
+  QC: "bg-tone-ochre-soft text-tone-ochre",
+  SHIPPED: "bg-tone-saddle-soft text-tone-saddle",
+  DELIVERED: "bg-tone-olive-soft text-tone-olive",
   CANCELLED: "bg-muted text-muted-foreground line-through",
 };
 

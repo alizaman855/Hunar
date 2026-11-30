@@ -15,8 +15,8 @@ import { ImportContentDialog } from "@/features/content/components/import-conten
 
 const STATUS_CLASS: Record<PostStatus, string> = {
   IDEA: "border-dashed bg-muted/40 text-muted-foreground",
-  READY: "border-sky-500/40 bg-sky-500/10",
-  POSTED: "border-emerald-500/40 bg-emerald-500/10",
+  READY: "border-tone-ink/30 bg-tone-ink-soft",
+  POSTED: "border-tone-olive/30 bg-tone-olive-soft",
 };
 const TYPE_ICON: Record<PostType, typeof ImageIcon> = { IMAGE: ImageIcon, CAROUSEL: Images, REEL: Film, STORY: Square };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

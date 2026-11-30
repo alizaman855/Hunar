@@ -101,10 +101,10 @@ export function ImportContentDialog({ ws }: { ws: string }) {
                           ) : r.duplicate ? (
                             <span className="text-muted-foreground">Already imported</span>
                           ) : (
-                            <span className="text-emerald-700 dark:text-emerald-300">New</span>
+                            <span className="text-tone-olive">New</span>
                           )}
                           {r.warnings.map((w) => (
-                            <p key={w} className="text-amber-700 dark:text-amber-300">
+                            <p key={w} className="text-tone-ochre">
                               {w}
                             </p>
                           ))}

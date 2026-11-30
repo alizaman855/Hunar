@@ -98,7 +98,7 @@ function EditDialog({ ws, template, sampleVars, onClose }: { ws: string; templat
             <p className="mb-1 text-xs font-medium text-muted-foreground">Preview (sample lead)</p>
             <p className="whitespace-pre-wrap">{preview.body || "—"}</p>
             {[...preview.blockers, ...preview.warnings].map((w) => (
-              <p key={w} className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+              <p key={w} className="mt-1 text-xs text-tone-ochre">
                 {w}
               </p>
             ))}

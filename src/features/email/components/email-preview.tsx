@@ -26,7 +26,7 @@ export function EmailPreview({ fromName, fromAddress, to, rendered, unsubscribeT
           {rendered.warnings.map((w) => (
             <li
               key={w}
-              className="flex gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-800 dark:text-amber-300"
+              className="flex gap-2 rounded-md border border-tone-ochre/30 bg-tone-ochre-soft px-3 py-2 text-tone-ochre"
             >
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <span>{w}</span>
@@ -42,7 +42,7 @@ export function EmailPreview({ fromName, fromAddress, to, rendered, unsubscribeT
             {fromName} &lt;{fromAddress}&gt;
           </dd>
           <dt className="text-black/50">To</dt>
-          <dd className="truncate">{to ?? <span className="text-red-600">no email address</span>}</dd>
+          <dd className="truncate">{to ?? <span className="text-destructive">no email address</span>}</dd>
           <dt className="text-black/50">Subject</dt>
           <dd className="font-semibold">{rendered.subject || <span className="font-normal text-black/40">(no subject)</span>}</dd>
         </dl>

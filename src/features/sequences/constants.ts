@@ -9,11 +9,11 @@ export const ENROLLMENT_STATUS_LABEL: Record<EnrollmentStatus, string> = {
 };
 
 export const ENROLLMENT_STATUS_CLASS: Record<EnrollmentStatus, string> = {
-  ACTIVE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  PAUSED: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  ACTIVE: "bg-tone-olive-soft text-tone-olive",
+  PAUSED: "bg-tone-ochre-soft text-tone-ochre",
   COMPLETED: "bg-muted text-muted-foreground",
-  STOPPED_REPLIED: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  STOPPED_MANUAL: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  STOPPED_REPLIED: "bg-tone-ochre-soft text-tone-ochre",
+  STOPPED_MANUAL: "bg-muted text-muted-foreground",
 };
 
 /** Day each step lands on when everything goes out on time (gaps are cumulative). */
