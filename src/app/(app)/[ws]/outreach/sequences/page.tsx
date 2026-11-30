@@ -29,7 +29,7 @@ export default async function SequencesPage({ params }: Props) {
           return (
             <Card key={s.id}>
               <CardHeader>
-                <CardTitle className="flex items-center justify-between gap-2 text-base">
+                <CardTitle className="flex items-center justify-between gap-2">
                   <Link href={`/${ws}/outreach/sequences/${s.id}`} className="hover:text-gold hover:underline">
                     {s.name}
                   </Link>

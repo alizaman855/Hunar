@@ -65,7 +65,7 @@ export function OrderEditor({ ws, order, today }: { ws: string; order: OrderEdit
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm">Status & shipping</CardTitle>
+          <CardTitle>Status & shipping</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <Field label="Status" id="o-status">
@@ -100,7 +100,7 @@ export function OrderEditor({ ws, order, today }: { ws: string; order: OrderEdit
       </Card>
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm">Payments</CardTitle>
+          <CardTitle>Payments</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <Field label="Advance paid (USD)" id="o-adv" error={errors.advancePaidUsd?.[0]}>

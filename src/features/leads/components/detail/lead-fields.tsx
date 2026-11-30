@@ -43,7 +43,7 @@ export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
     <div className="grid gap-4">
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm">Contact</CardTitle>
+          <CardTitle>Contact</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="divide-y divide-border/60">
@@ -84,7 +84,7 @@ export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm">Business</CardTitle>
+          <CardTitle>Business</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="divide-y divide-border/60">
@@ -121,7 +121,7 @@ export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm">Pipeline</CardTitle>
+          <CardTitle>Pipeline</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="divide-y divide-border/60">
@@ -168,7 +168,7 @@ export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm">Notes</CardTitle>
+          <CardTitle>Notes</CardTitle>
         </CardHeader>
         <CardContent>
           <dl>

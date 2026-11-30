@@ -80,7 +80,7 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
             </Button>
           </>
         )}
-        <h2 className="mr-auto ml-1 font-medium">{title}</h2>
+        <h2 className="type-section-title mr-auto ml-1">{title}</h2>
         <div role="tablist" className="inline-flex rounded-md bg-muted p-0.5 text-sm">
           {(["month", "week", "list"] as const).map((v) => (
             <Link

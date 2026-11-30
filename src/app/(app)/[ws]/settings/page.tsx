@@ -38,7 +38,7 @@ export default async function SettingsPage({ params }: Props) {
         <BusinessForm initial={{ usdToPkrRate: Number(s.usdToPkrRate), businessWhatsapp: s.businessWhatsapp ?? "", unsubscribeText: s.unsubscribeText }} />
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Pages</CardTitle>
+            <CardTitle>Pages</CardTitle>
             <CardDescription>The From name and signature on each page&apos;s emails, and its daily Instagram DM limit.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">

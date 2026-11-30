@@ -24,7 +24,7 @@ export function MarginCalculator({ products, usdToPkr }: { products: ProductOpti
   return (
     <Card>
       <CardHeader className="pb-0">
-        <CardTitle className="text-sm">Margin calculator</CardTitle>
+        <CardTitle>Margin calculator</CardTitle>
         <p className="text-xs text-muted-foreground">1 USD = Rs {usdToPkr} (Settings.usdToPkrRate). Uses the supplier&apos;s price tier for the quantity.</p>
       </CardHeader>
       <CardContent className="grid gap-4">

@@ -100,7 +100,7 @@ export function TemplateEditor({ ws, template, leads, fromName, fromAddress, sig
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Template</CardTitle>
+          <CardTitle>Template</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           {template?.archived && (
@@ -182,7 +182,7 @@ export function TemplateEditor({ ws, template, leads, fromName, fromAddress, sig
 
       <Card>
         <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-base">Preview</CardTitle>
+          <CardTitle>Preview</CardTitle>
           <Select value={leadId} onValueChange={setLeadId}>
             <SelectTrigger className="w-full sm:w-64" aria-label="Preview with lead">
               <SelectValue />

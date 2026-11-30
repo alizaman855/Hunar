@@ -45,7 +45,7 @@ export default async function SupplierPage({ params }: Props) {
       </Card>
 
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-medium">Products</h2>
+        <h2 className="type-section-title">Products</h2>
         <ProductDialog ws={ws} supplierId={s.id} product={null} />
       </div>
       <div className="overflow-x-auto rounded-lg border bg-card">

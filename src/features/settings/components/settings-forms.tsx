@@ -75,7 +75,7 @@ export function SendingForm({ initial, effectiveLimit, warmupSince }: { initial:
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Email sending</CardTitle>
+        <CardTitle>Email sending</CardTitle>
         <CardDescription>
           Today&apos;s limit: <span className="font-medium text-foreground tabular-nums">{effectiveLimit}</span> emails
           {initial.warmupMode && warmupSince ? ` (warm-up since ${warmupSince})` : ""}. One-off sends and sequences share it.
@@ -145,7 +145,7 @@ export function BusinessForm({ initial }: { initial: { usdToPkrRate: number; bus
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Business</CardTitle>
+        <CardTitle>Business</CardTitle>
         <CardDescription>Used for margins and new orders, quote PDFs and every outgoing email.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -215,7 +215,7 @@ export function PasswordForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Login password</CardTitle>
+        <CardTitle>Login password</CardTitle>
         <CardDescription>Still one password for the app. Changing it signs out every other browser. Forgot it? Run <code>npm run password:reset</code> to go back to ADMIN_PASSWORD from .env.</CardDescription>
       </CardHeader>
       <CardContent>

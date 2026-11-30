@@ -176,7 +176,7 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
             <Card key={sheet.index}>
               <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <CardTitle className="flex items-center gap-2">
                     <FileSpreadsheet className="size-4 text-gold" /> {sheet.name}
                   </CardTitle>
                   <CardDescription>

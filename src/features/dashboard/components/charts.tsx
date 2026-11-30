@@ -59,7 +59,7 @@ export function ColumnChart({ title, data, unit }: { title: string; data: Datum[
   return (
     <Card>
       <CardHeader className="pb-0">
-        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <p className="text-xs text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">{total}</span> total
           {peak.value > 0 && ` · peak ${peak.value} on ${peak.label}`}
@@ -102,7 +102,7 @@ export function BarList({ title, data, unit, note, hrefFor }: { title: string; d
   return (
     <Card>
       <CardHeader className="pb-0">
-        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         {note && <p className="text-xs text-muted-foreground">{note}</p>}
       </CardHeader>
       <CardContent>

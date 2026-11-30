@@ -39,7 +39,7 @@ export function PersonalLineCard({ ws, leadId, personalLine, aiEnabled }: { ws: 
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-0">
-        <CardTitle className="text-sm">Personal first line</CardTitle>
+        <CardTitle>Personal first line</CardTitle>
         {aiEnabled ? (
           <Button size="sm" variant="outline" onClick={() => generate(personalLine || suggestion ? attempt + 1 : 0)} disabled={generating}>
             {generating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Generate first line

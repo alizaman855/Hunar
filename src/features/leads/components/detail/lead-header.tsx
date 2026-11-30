@@ -64,13 +64,13 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, 
 
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <dl className="-ml-1 [&_dd]:text-xl [&_dd]:font-semibold md:[&_dd]:text-2xl">
+          <dl className="-ml-1 [&_dd]:type-page-title">
             <EditableField
               label="Business name"
               kind="text"
               value={lead.businessName}
               onSave={(v) => (v ? saveField({ businessName: String(v) }) : Promise.resolve(false))}
-              className="grid-cols-1 py-0 sm:grid-cols-1 [&>dt]:sr-only [&_button]:text-xl md:[&_button]:text-2xl"
+              className="grid-cols-1 py-0 sm:grid-cols-1 [&>dt]:sr-only [&_button]:type-page-title"
             />
           </dl>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

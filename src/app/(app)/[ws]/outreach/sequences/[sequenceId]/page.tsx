@@ -53,7 +53,7 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
 
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle className="text-sm">Steps</CardTitle>
+          <CardTitle>Steps</CardTitle>
         </CardHeader>
         <CardContent>
           <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

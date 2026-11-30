@@ -7,7 +7,7 @@ export function TodayPanel({ sections }: { sections: TodaySection[] }) {
   return (
     <Card>
       <CardHeader className="pb-0">
-        <CardTitle className="text-base">Today</CardTitle>
+        <CardTitle>Today</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
         {sections.map((s) => (

@@ -7,7 +7,7 @@ export default function NotFound() {
     <main className="grid min-h-dvh place-items-center p-4">
       <div className="flex flex-col items-center gap-4 text-center">
         <Logo />
-        <h1 className="text-2xl font-semibold">Page not found</h1>
+        <h1 className="type-page-title">Page not found</h1>
         <p className="text-sm text-muted-foreground">That workspace or page doesn&apos;t exist.</p>
         <Button asChild>
           <Link href="/">Go to dashboard</Link>
