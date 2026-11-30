@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { BellRing, Search, X } from "lucide-react";
-import { countryFlag, countryName } from "@/lib/countries";
+import { countryName } from "@/lib/countries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LEAD_SOURCE_LABEL, LEAD_SOURCES, LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL, LEAD_TYPES } from "@/features/leads/constants";
@@ -62,7 +62,7 @@ export function LeadsToolbar({ leads, filters, onChange, onReset, dueCount, hide
       type: enumFacet(LEAD_TYPES, LEAD_TYPE_LABEL, (l) => l.type),
       source: enumFacet(LEAD_SOURCES, LEAD_SOURCE_LABEL, (l) => l.source),
       country: [...countries.entries()]
-        .map(([code, n]) => ({ value: code, label: code ? `${countryFlag(code)} ${countryName(code)}` : "No country", count: n }))
+        .map(([code, n]) => ({ value: code, label: code ? countryName(code) : "No country", count: n }))
         .sort((a, b) => b.count - a.count),
       product: [...products.entries()].map(([value, v]) => ({ value, ...v })).sort((a, b) => b.count - a.count),
       tags: [...tags.entries()].map(([t, n]) => ({ value: t, label: t, count: n })).sort((a, b) => b.count - a.count),
@@ -78,25 +78,25 @@ export function LeadsToolbar({ leads, filters, onChange, onReset, dueCount, hide
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name, email, @handle…"
-            className="h-8 pl-8"
+            className="pl-8 md:h-8"
             aria-label="Search leads"
           />
         </div>
         <Button
           size="sm"
           variant={filters.due ? "default" : "outline"}
-          className={cn("h-8", !filters.due && "border-dashed")}
+          className={cn(!filters.due && "border-dashed")}
           onClick={() => onChange({ due: !filters.due })}
           aria-pressed={filters.due}
         >
           <BellRing className="size-4" /> Follow-up due
           {dueCount > 0 && (
-            <span className={cn("rounded px-1 text-xs tabular-nums", filters.due ? "bg-black/15" : "bg-primary/20 text-gold")}>
+            <span className={cn("rounded-sm px-1 text-xs tabular-nums", filters.due ? "bg-primary-foreground/15" : "bg-muted text-gold")}>
               {dueCount}
             </span>
           )}
         </Button>
-        <div className="ml-auto flex items-center gap-2">{children}</div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {!hideStatus && (
@@ -112,7 +112,7 @@ export function LeadsToolbar({ leads, filters, onChange, onReset, dueCount, hide
           <FacetedFilter title="Tags" options={facets.tags} selected={filters.tags} onChange={(tags) => onChange({ tags })} />
         )}
         {hasActiveFilters(filters) && (
-          <Button variant="ghost" size="sm" className="h-8" onClick={onReset}>
+          <Button variant="ghost" size="sm" onClick={onReset}>
             Reset <X className="size-4" />
           </Button>
         )}

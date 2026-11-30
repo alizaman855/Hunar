@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FileText, Mail, Package, Repeat, ShoppingBag, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { OrderStatusPill, QuoteStatusPill } from "@/features/sales/components/status-pills";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,8 +13,16 @@ import type { SendContext } from "@/features/email/send";
 import { AI_DISABLED_TEXT } from "@/features/ai/constants";
 import { DraftReplyButton } from "@/features/ai/components/draft-reply-button";
 
-const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>
+const Empty = ({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) => (
+  <div className="flex flex-col items-center gap-3 py-8 text-center">
+    <span className="inline-flex size-10 items-center justify-center rounded-full border border-border">
+      <Icon className="size-[18px] text-muted-foreground" aria-hidden />
+    </span>
+    <div>
+      <h3 className="type-section-title">{title}</h3>
+      <p className="mt-1 max-w-[320px] text-sm text-muted-foreground">{children}</p>
+    </div>
+  </div>
 );
 
 const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
@@ -51,13 +60,16 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
             {lead.emails.length ? (
               <ul className="flex flex-col divide-y">
                 {lead.emails.map((e) => (
-                  <li key={e.id} className={cn("py-3", e.direction === "IN" && !e.readAt && "-mx-3 rounded-md bg-tone-ochre-soft px-3")}>
+                  <li key={e.id} className={cn("py-3", e.direction === "IN" && !e.readAt && "-mx-3 rounded-md bg-raised px-3")}>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <Badge variant={e.direction === "IN" ? "default" : "secondary"}>
+                      <Badge
+                        variant={e.direction === "IN" ? "default" : "secondary"}
+                        className={cn(e.direction === "IN" && !e.readAt && "text-gold")}
+                      >
                         {e.direction === "IN" ? (e.readAt ? "Reply" : "New reply") : e.isTest ? "Test" : "Sent"}
                       </Badge>
                       <span className="font-medium">{e.subject}</span>
-                      <span className="ml-auto text-xs text-muted-foreground">
+                      <span className="ml-auto text-xs text-muted-foreground tabular-nums">
                         {formatDateTime(e.sentAt ?? e.receivedAt ?? e.createdAt, tz)} · {title(e.status)}
                       </span>
                     </div>
@@ -76,7 +88,7 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
                 ))}
               </ul>
             ) : (
-              <Empty>No emails yet. Use “Send email” above, or enroll the lead in a sequence.</Empty>
+              <Empty icon={Mail} title="No emails yet"> Use “Send email” above, or enroll the lead in a sequence.</Empty>
             )}
           </TabsContent>
 
@@ -99,7 +111,7 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
                 ))}
               </ul>
             ) : (
-              <Empty>Not in a sequence. Use “Enroll in sequence” above, or enroll in bulk from the leads table.</Empty>
+              <Empty icon={Repeat} title="Not in a sequence"> Use “Enroll in sequence” above, or enroll in bulk from the leads table.</Empty>
             )}
           </TabsContent>
 
@@ -107,18 +119,18 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
             {lead.quotes.length ? (
               <ul className="flex flex-col divide-y">
                 {lead.quotes.map((q) => (
-                  <li key={q.id} className="flex items-center gap-2 py-3 text-sm">
-                    <Link href={`/${ws}/quotes/${q.id}`} className="font-medium hover:text-gold hover:underline">
+                  <li key={q.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
+                    <Link href={`/${ws}/quotes/${q.id}`} className="rounded-sm font-medium hover:text-gold hover:underline">
                       {q.number}
                     </Link>
                     <QuoteStatusPill status={q.status} />
-                    <span className="text-xs text-muted-foreground">{formatDate(q.createdAt, tz)}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{formatDate(q.createdAt, tz)}</span>
                     <span className="ml-auto tabular-nums">{formatUsd(q.totalUsd)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>No quotes yet. Use “Create quote” above.</Empty>
+              <Empty icon={FileText} title="No quotes yet"> Use “Create quote” above.</Empty>
             )}
           </TabsContent>
 
@@ -139,7 +151,7 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
                 ))}
               </ul>
             ) : (
-              <Empty>No samples yet. Use “Mark sample sent” above; delivery and feedback are on the Samples page.</Empty>
+              <Empty icon={Package} title="No samples yet"> Use “Mark sample sent” above; delivery and feedback are on the Samples page.</Empty>
             )}
           </TabsContent>
 
@@ -147,8 +159,8 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
             {lead.orders.length ? (
               <ul className="flex flex-col divide-y">
                 {lead.orders.map((o) => (
-                  <li key={o.id} className="flex items-center gap-2 py-3 text-sm">
-                    <Link href={`/${ws}/orders/${o.id}`} className="font-medium hover:text-gold hover:underline">
+                  <li key={o.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
+                    <Link href={`/${ws}/orders/${o.id}`} className="rounded-sm font-medium hover:text-gold hover:underline">
                       {o.number}
                     </Link>
                     <OrderStatusPill status={o.status} />
@@ -157,7 +169,7 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
                 ))}
               </ul>
             ) : (
-              <Empty>No orders yet. Use “Create order” above, or create one from an accepted quote.</Empty>
+              <Empty icon={ShoppingBag} title="No orders yet"> Use “Create order” above, or create one from an accepted quote.</Empty>
             )}
           </TabsContent>
         </CardContent>

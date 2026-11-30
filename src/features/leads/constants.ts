@@ -25,7 +25,6 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   LOST: "Lost",
 };
 
-/** Tailwind classes for status pills (readable in light and dark). */
 /** Dot color per status (ledger status tokens). Used with <StatusDot>. */
 export const LEAD_STATUS_DOT: Record<LeadStatus, string> = {
   NOT_CONTACTED: "bg-status-not-contacted",

@@ -37,7 +37,7 @@ export function FacetedFilter({ title, options, selected, onChange }: Props) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 border-dashed">
+        <Button variant="outline" size="sm" className="border-dashed">
           <PlusCircle className="size-4" />
           {title}
           {set.size > 0 && (
@@ -72,14 +72,14 @@ export function FacetedFilter({ title, options, selected, onChange }: Props) {
                   <CommandItem key={o.value} value={`${o.label} ${o.value}`} onSelect={() => toggle(o.value)}>
                     <span
                       className={cn(
-                        "flex size-4 items-center justify-center rounded-sm border border-primary",
-                        active ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible",
+                        "flex size-4 items-center justify-center rounded-sm border",
+                        active ? "border-primary bg-primary text-primary-foreground" : "border-border [&_svg]:invisible",
                       )}
                     >
                       <Check className="size-3" />
                     </span>
                     <span className="truncate">{o.label}</span>
-                    <span className="ml-auto font-mono text-xs text-muted-foreground">{o.count}</span>
+                    <span className="ml-auto text-xs text-muted-foreground tabular-nums">{o.count}</span>
                   </CommandItem>
                 );
               })}

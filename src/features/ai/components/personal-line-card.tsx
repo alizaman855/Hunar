@@ -38,7 +38,7 @@ export function PersonalLineCard({ ws, leadId, personalLine, aiEnabled }: { ws: 
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-0">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-0">
         <CardTitle>Personal first line</CardTitle>
         {aiEnabled ? (
           <Button size="sm" variant="outline" onClick={() => generate(personalLine || suggestion ? attempt + 1 : 0)} disabled={generating}>
@@ -60,8 +60,8 @@ export function PersonalLineCard({ ws, leadId, personalLine, aiEnabled }: { ws: 
           />
         </dl>
         {suggestion !== null && (
-          <div className="grid gap-2 rounded-md border border-gold/40 bg-gold/5 p-3">
-            <p className="text-xs font-medium text-muted-foreground">Suggestion: edit it, then approve</p>
+          <div className="grid gap-2 rounded-lg border border-border bg-raised p-3">
+            <p className="type-label">Suggestion: edit it, then approve</p>
             <Textarea value={suggestion} onChange={(e) => setSuggestion(e.target.value)} rows={3} aria-label="Suggested first line" />
             <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={approve} disabled={saving || !suggestion.trim()}>

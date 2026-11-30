@@ -125,9 +125,9 @@ export function BulkActionsBar({ ws, ids, sequences, aiEnabled, onDone }: Props)
     <div
       role="toolbar"
       aria-label="Bulk actions"
-      className="sticky bottom-3 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border bg-popover p-1.5 shadow-lg"
+      className="sticky bottom-3 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-raised p-1.5"
     >
-      <span className="px-2 text-sm font-medium tabular-nums">{n} selected</span>
+      <span className="px-2 text-[13px] font-medium tabular-nums">{n} selected</span>
       {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
 
       <DropdownMenu>
@@ -180,9 +180,9 @@ export function BulkActionsBar({ ws, ids, sequences, aiEnabled, onDone }: Props)
         <Download className="size-4" /> Export
       </Button>
       <Button size="sm" variant="ghost" className="text-destructive" disabled={pending} onClick={() => setDeleteOpen(true)}>
-        <Trash2 className="size-4" /> Delete
+        <Trash2 className="size-4 text-destructive" /> Delete
       </Button>
-      <Button size="icon" variant="ghost" className="size-8" aria-label="Clear selection" onClick={onDone}>
+      <Button size="icon-sm" variant="ghost" aria-label="Clear selection" onClick={onDone}>
         <X className="size-4" />
       </Button>
 
@@ -249,7 +249,7 @@ export function BulkActionsBar({ ws, ids, sequences, aiEnabled, onDone }: Props)
                 e.preventDefault();
                 remove();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              variant="destructive"
               disabled={pending}
             >
               {pending && <Loader2 className="size-4 animate-spin" />} Delete

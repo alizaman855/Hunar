@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { countryFlag } from "@/lib/countries";
+import { StatusDot } from "@/components/ui/status-dot";
 import { cn } from "@/lib/utils";
 import { LEAD_STATUS_LABEL } from "@/features/leads/constants";
 import { analyzeImport, commitImport, previewImport } from "@/features/leads/import/actions";
@@ -130,12 +130,18 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
               if (f) upload(f);
             }}
             className={cn(
-              "flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed p-10 text-center transition-colors",
-              dragOver ? "border-primary bg-accent/50" : "hover:bg-muted/50",
+              "flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed border-border p-10 text-center transition-colors focus-within:border-ring",
+              dragOver ? "border-gold-fill bg-raised" : "hover:bg-raised",
             )}
           >
-            {pending ? <Loader2 className="size-8 animate-spin text-gold" /> : <FileSpreadsheet className="size-8 text-gold" />}
-            <span className="font-medium">{pending ? "Reading file…" : "Drop your tracker here or click to choose"}</span>
+            <span className="inline-flex size-10 items-center justify-center rounded-full border border-border">
+              {pending ? (
+                <Loader2 className="size-[18px] animate-spin text-muted-foreground" />
+              ) : (
+                <FileSpreadsheet className="size-[18px] text-muted-foreground" />
+              )}
+            </span>
+            <span className="type-section-title">{pending ? "Reading file…" : "Drop your tracker here or click to choose"}</span>
             <span className="max-w-md text-sm text-muted-foreground">
               .xlsx, .xls, .ods or .csv. Each tab named after a page (thehunar.pk, thehunarleather, hunarinstruments) is matched to its
               workspace automatically. Nothing is saved until you confirm.
@@ -177,17 +183,17 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
               <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <FileSpreadsheet className="size-4 text-gold" /> {sheet.name}
+                    <FileSpreadsheet className="size-[18px] text-muted-foreground" /> {sheet.name}
                   </CardTitle>
                   <CardDescription>
-                    {sheet.rows.length} row{sheet.rows.length === 1 ? "" : "s"} with data · header on row {sheet.headerRowNumber}
+                    <span className="tabular-nums">{sheet.rows.length}</span> row{sheet.rows.length === 1 ? "" : "s"} with data · header on row {sheet.headerRowNumber}
                     {sheet.skippedEmptyRows > 0 && ` · ${sheet.skippedEmptyRows} empty rows skipped`}
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">Import into</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="type-label">Import into</span>
                   <Select value={cfg.workspaceId ?? SKIP} onValueChange={(v) => setCfg({ workspaceId: v === SKIP ? null : v })}>
-                    <SelectTrigger className="w-52" aria-label={`Workspace for ${sheet.name}`}>
+                    <SelectTrigger className="w-full sm:w-52" aria-label={`Workspace for ${sheet.name}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -208,7 +214,7 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
                       if (!header && !cfg.mapping[col]) return null;
                       const value = cfg.mapping[col] ?? IGNORE;
                       return (
-                        <div key={col} className="flex items-center justify-between gap-2">
+                        <div key={col} className="flex min-w-0 items-center justify-between gap-2">
                           <span className={cn("truncate text-sm", value === IGNORE && "text-muted-foreground line-through")} title={header}>
                             {header || `Column ${col + 1}`}
                           </span>
@@ -222,7 +228,7 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
                               setCfg({ mapping: next });
                             }}
                           >
-                            <SelectTrigger className="h-8 w-44 shrink-0" aria-label={`Map column ${header}`}>
+                            <SelectTrigger className="w-40 shrink-0 sm:w-44" aria-label={`Map column ${header}`}>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -250,7 +256,7 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
           </p>
         )}
 
-        <div className="flex justify-between gap-2">
+        <div className="flex flex-wrap justify-between gap-2">
           <Button variant="outline" onClick={() => setStep("upload")} disabled={pending}>
             Choose another file
           </Button>
@@ -280,12 +286,16 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <CheckCircle2 className="size-10 text-tone-olive" />
-          <p className="text-lg font-medium">Import complete</p>
-          <p className="text-sm text-muted-foreground">
-            {result.created} created · {result.merged} merged · {result.skipped} skipped
-          </p>
-          <div className="flex gap-2">
+          <span className="inline-flex size-10 items-center justify-center rounded-full border border-border">
+            <CheckCircle2 className="size-[18px] text-muted-foreground" />
+          </span>
+          <div>
+            <h2 className="type-section-title">Import complete</h2>
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+              {result.created} created · {result.merged} merged · {result.skipped} skipped
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
             <Button asChild>
               <Link href={`/${ws}/leads`}>View leads</Link>
             </Button>
@@ -351,7 +361,7 @@ function PreviewStep({
   const toCreate = Object.values(decisions).filter((d) => d.action === "create").length;
   const toMerge = Object.values(decisions).filter((d) => d.action === "merge").length;
 
-  const chip = (f: Filter, label: string, n: number, tone?: string) => (
+  const chip = (f: Filter, label: string, n: number, tone?: string, dot?: string) => (
     <button
       type="button"
       onClick={() => {
@@ -359,11 +369,13 @@ function PreviewStep({
         setLimit(PAGE);
       }}
       className={cn(
-        "rounded-full border px-3 py-1 text-sm tabular-nums transition-colors",
-        filter === f ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted",
-        filter !== f && tone,
+        "inline-flex h-10 items-center gap-2 rounded-md border border-border px-3 text-[13px] tabular-nums transition-colors md:h-8",
+        filter === f ? "bg-raised font-medium text-foreground" : "bg-surface text-muted-foreground hover:bg-raised hover:text-foreground",
+        tone,
       )}
+      aria-pressed={filter === f}
     >
+      {dot && <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dot)} />}
       {label} {n}
     </button>
   );
@@ -386,7 +398,7 @@ function PreviewStep({
       <div className="flex flex-wrap items-center gap-2">
         {chip("all", "All", preview.rows.length)}
         {chip("new", "New", counts.new)}
-        {chip("duplicate", "Duplicates", counts.duplicate, counts.duplicate ? "text-tone-ochre" : undefined)}
+        {chip("duplicate", "Duplicates", counts.duplicate, undefined, counts.duplicate ? "bg-status-replied" : undefined)}
         {chip("invalid", "Invalid", counts.invalid, counts.invalid ? "text-destructive" : undefined)}
         {counts.example > 0 && chip("example", "Examples", counts.example)}
         {counts.suppressed > 0 && chip("suppressed", "Suppressed", counts.suppressed, "text-destructive")}
@@ -400,14 +412,14 @@ function PreviewStep({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-20 text-xs">Row</TableHead>
-              <TableHead className="text-xs">Lead</TableHead>
-              <TableHead className="text-xs">Check</TableHead>
-              <TableHead className="w-[19rem] text-xs">Action</TableHead>
+              <TableHead className="w-20">Row</TableHead>
+              <TableHead>Lead</TableHead>
+              <TableHead>Check</TableHead>
+              <TableHead className="w-[19rem]">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -421,7 +433,7 @@ function PreviewStep({
               />
             ))}
             {rows.length === 0 && (
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={4} className="h-24 text-center text-sm text-muted-foreground">
                   Nothing here.
                 </TableCell>
@@ -436,11 +448,11 @@ function PreviewStep({
         </Button>
       )}
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-popover p-3 shadow-lg">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-raised p-3">
         <Button variant="outline" onClick={onBack} disabled={pending}>
           Back to mapping
         </Button>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-muted-foreground tabular-nums">
             {toCreate} to create · {toMerge} to merge
           </span>
@@ -474,18 +486,18 @@ function PreviewRowView({
 
   return (
     <TableRow className={cn(decision.action === "skip" && "opacity-60")}>
-      <TableCell className="align-top text-xs text-muted-foreground">
+      <TableCell className="py-2 align-top text-xs text-muted-foreground">
         <div className="truncate" title={row.sheetName}>
           {row.sheetName}
         </div>
         row {row.rowNumber}
       </TableCell>
-      <TableCell className="align-top">
+      <TableCell className="py-2 align-top">
         <div className="font-medium">{d.businessName || <span className="text-destructive">— no name —</span>}</div>
         <div className="text-xs text-muted-foreground">
           {[
             workspace && `→ @${workspace.handle}`,
-            d.country && `${countryFlag(d.country)} ${d.country}`,
+            d.country,
             d.email,
             d.instagram && `@${d.instagram}`,
             LEAD_STATUS_LABEL[d.status],
@@ -494,16 +506,24 @@ function PreviewRowView({
             .join(" · ")}
         </div>
       </TableCell>
-      <TableCell className="align-top">
+      <TableCell className="py-2 align-top">
         <div className="flex flex-col gap-1 text-xs">
-          <div className="flex flex-wrap gap-1">
-            {row.kind === "new" && <Badge className="bg-tone-olive-soft text-tone-olive">New</Badge>}
-            {row.kind === "duplicate" && <Badge className="bg-tone-ochre-soft text-tone-ochre">Duplicate</Badge>}
+          <div className="flex flex-wrap items-center gap-2">
+            {row.kind === "new" && (
+              <StatusDot dotClassName="bg-status-order" className="text-xs">
+                New
+              </StatusDot>
+            )}
+            {row.kind === "duplicate" && (
+              <StatusDot dotClassName="bg-status-replied" className="text-xs">
+                Duplicate
+              </StatusDot>
+            )}
             {invalid && <Badge variant="destructive">Invalid</Badge>}
             {row.isExample && <Badge variant="outline">Example row</Badge>}
             {row.suppressed && (
               <Badge variant="destructive" className="gap-1">
-                <ShieldAlert className="size-3" /> Suppressed
+                <ShieldAlert /> Suppressed
               </Badge>
             )}
           </div>
@@ -522,27 +542,27 @@ function PreviewRowView({
               key={m.id}
               href={`/${m.workspaceSlug}/leads/${m.id}`}
               target="_blank"
-              className="inline-flex items-center gap-1 text-tone-ochre hover:underline"
+              className="inline-flex items-center gap-1 rounded-sm text-gold hover:underline"
             >
               Matches {m.businessName} (@{m.workspaceHandle}) on {m.matchedOn.join(", ")}
-              <ExternalLink className="size-3" />
+              <ExternalLink className="size-3.5 shrink-0" />
             </Link>
           ))}
           {row.fileMatch && (
-            <span className="text-tone-ochre">
+            <span className="text-foreground">
               Same as {row.fileMatch.sheetName} row {row.fileMatch.rowNumber} in this file
             </span>
           )}
           {row.warnings.map((w) => (
-            <span key={w} className="text-muted-foreground">
-              ⚠ {w}
+            <span key={w} className="inline-flex items-start gap-1 text-muted-foreground">
+              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {w}
             </span>
           ))}
         </div>
       </TableCell>
-      <TableCell className="align-top">
+      <TableCell className="py-2 align-top">
         <div className="flex flex-col gap-1.5">
-          <div role="radiogroup" aria-label={`Action for row ${row.rowNumber}`} className="inline-flex w-fit rounded-md bg-muted p-0.5">
+          <div role="radiogroup" aria-label={`Action for row ${row.rowNumber}`} className="inline-flex w-fit rounded-md border border-border bg-surface p-0.5">
             {options.map((o) => (
               <button
                 key={o.value}
@@ -552,8 +572,8 @@ function PreviewRowView({
                 disabled={o.disabled}
                 onClick={() => onChange({ ...decision, action: o.value })}
                 className={cn(
-                  "rounded px-2.5 py-1 text-xs whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  decision.action === o.value ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground",
+                  "rounded-sm px-2.5 py-1 text-xs whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                  decision.action === o.value ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {o.label}
@@ -562,7 +582,7 @@ function PreviewRowView({
           </div>
           {decision.action === "merge" && row.dbMatches.length > 1 && (
             <Select value={decision.mergeIntoId} onValueChange={(v) => onChange({ ...decision, mergeIntoId: v })}>
-              <SelectTrigger className="h-8 w-full text-xs" aria-label="Merge into">
+              <SelectTrigger className="w-full text-xs" aria-label="Merge into">
                 <SelectValue placeholder="Merge into…" />
               </SelectTrigger>
               <SelectContent>

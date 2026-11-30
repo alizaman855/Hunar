@@ -26,7 +26,17 @@ function actorLabel(actor: string | null): string {
 
 export function ActivityTimeline({ activities, tz }: { activities: LeadDetail["activities"]; tz: string }) {
   if (!activities.length) {
-    return <p className="py-8 text-center text-sm text-muted-foreground">No activity yet.</p>;
+    return (
+      <div className="flex flex-col items-center gap-3 py-8 text-center">
+        <span className="inline-flex size-10 items-center justify-center rounded-full border border-border">
+          <NotebookPen className="size-[18px] text-muted-foreground" aria-hidden />
+        </span>
+        <div>
+          <h3 className="type-section-title">No activity yet</h3>
+          <p className="mt-1 max-w-[320px] text-sm text-muted-foreground">Logged DMs, calls, emails and status changes appear here.</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -35,13 +45,13 @@ export function ActivityTimeline({ activities, tz }: { activities: LeadDetail["a
         const Icon = ICON[a.type];
         return (
           <li key={a.id} className="relative flex gap-3">
-            <span className="z-10 grid size-8 shrink-0 place-items-center rounded-full border bg-card">
-              <Icon className="size-3.5 text-gold" />
+            <span className="z-10 grid size-8 shrink-0 place-items-center rounded-full border border-border bg-card">
+              <Icon className="size-4 text-muted-foreground" />
             </span>
             <div className="min-w-0 flex-1 pt-1">
               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                 <span className="font-medium">{ACTIVITY_LABEL[a.type]}</span>
-                <time dateTime={a.createdAt.toISOString()} className="text-xs text-muted-foreground">
+                <time dateTime={a.createdAt.toISOString()} className="text-xs text-muted-foreground tabular-nums">
                   {formatDateTime(a.createdAt, tz)}
                 </time>
                 <span className="text-xs text-muted-foreground">· {actorLabel(a.createdByEmail)}</span>

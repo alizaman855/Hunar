@@ -48,7 +48,7 @@ export function LostReasonDialog({ open, businessName, onCancel, onConfirm }: Pr
           </div>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_REASONS.map((r) => (
-              <Button key={r} type="button" size="sm" variant="secondary" className="h-7 text-xs" onClick={() => setReason(r)}>
+              <Button key={r} type="button" size="xs" variant="outline" onClick={() => setReason(r)}>
                 {r}
               </Button>
             ))}

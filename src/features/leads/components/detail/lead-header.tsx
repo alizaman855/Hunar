@@ -2,7 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, MessageSquare, NotebookPen, PackagePlus, Phone, Send } from "lucide-react";
+import { FileText, MessageSquare, NotebookPen, PackagePlus, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { LeadStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import type { LeadDetail, SequenceOption } from "@/features/leads/queries";
 import { EnrollDialog } from "@/features/sequences/components/enroll-dialog";
 import type { SendContext } from "@/features/email/send";
 import { ComposeEmailDialog } from "@/features/email/components/compose-email-dialog";
-import { countryFlag } from "@/lib/countries";
+import { formatDate, formatUsd, relativeDue } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { EditableField } from "@/features/leads/components/detail/editable-field";
 import { LogActivityDialog } from "@/features/leads/components/detail/log-activity-dialog";
 import { useSaveField } from "@/features/leads/components/detail/use-save-field";
@@ -32,9 +33,16 @@ type Props = {
   dmTemplates: { id: string; name: string; body: string }[];
   suppliers: { id: string; name: string }[];
   today: string;
+  /** Business timezone for the summary dates. */
+  tz: string;
 };
 
-export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, dmTemplates, suppliers, today }: Props) {
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "")).toUpperCase() || "?";
+}
+
+export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, dmTemplates, suppliers, today, tz }: Props) {
   const saveField = useSaveField(ws, lead.id);
   const [status, setOptimisticStatus] = useOptimistic(lead.status);
   const [, startTransition] = useTransition();
@@ -48,34 +56,58 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, 
       if (!res.ok) toast.error(res.error);
     });
 
-  const subtitle = [
-    lead.country && `${countryFlag(lead.country)} ${lead.country}`,
-    LEAD_TYPE_LABEL[lead.type],
-    lead.contactPerson,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const subtitle = [LEAD_TYPE_LABEL[lead.type], lead.country].filter(Boolean).join(" · ");
+  const due = relativeDue(lead.nextFollowUpAt, tz);
+  const summary: [string, React.ReactNode][] = [
+    ["Product", lead.productInterest ?? <span className="text-muted-foreground">—</span>],
+    ["Quoted", lead.quotedPriceUsd !== null ? `${formatUsd(lead.quotedPriceUsd)} / pc` : <span className="text-muted-foreground">—</span>],
+    [
+      "Next follow-up",
+      due ? (
+        <span className={cn(due.overdue && "font-medium text-destructive", due.today && "font-medium text-gold")}>
+          {formatDate(lead.nextFollowUpAt, tz)} · {due.label}
+        </span>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      ),
+    ],
+    ["Last contact", formatDate(lead.lastContactAt, tz)],
+  ];
 
   return (
-    <div className="mb-6 flex flex-col gap-4">
-      <Link href={`/${ws}/leads`} className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Leads
-      </Link>
+    <div className="mb-6 flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+      <nav aria-label="Breadcrumb" className="type-label min-w-0 truncate">
+        <Link href={`/${ws}/leads`} className="rounded-sm hover:text-foreground">
+          Leads
+        </Link>{" "}
+        / {lead.businessName}
+      </nav>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0">
-          <dl className="-ml-1 [&_dd]:type-page-title">
-            <EditableField
-              label="Business name"
-              kind="text"
-              value={lead.businessName}
-              onSave={(v) => (v ? saveField({ businessName: String(v) }) : Promise.resolve(false))}
-              className="grid-cols-1 py-0 sm:grid-cols-1 [&>dt]:sr-only [&_button]:type-page-title"
-            />
-          </dl>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            {subtitle && <span>{subtitle}</span>}
-            <FlagBadges doNotContact={lead.doNotContact} emailBounced={lead.emailBounced} />
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden
+            className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-leather font-display text-base text-on-leather"
+          >
+            {initials(lead.contactPerson || lead.businessName)}
+          </span>
+          <div className="min-w-0">
+            <dl className="-ml-1 [&_dd]:type-page-title">
+              <EditableField
+                label="Business name"
+                kind="text"
+                value={lead.businessName}
+                onSave={(v) => (v ? saveField({ businessName: String(v) }) : Promise.resolve(false))}
+                className="grid-cols-1 py-0 sm:grid-cols-1 [&>dt]:sr-only [&_button]:type-page-title"
+              />
+            </dl>
+            {/* Status shows (and changes) in the select on the right, so the meta line skips the badge. */}
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+              {lead.contactPerson && <span className="text-foreground">{lead.contactPerson}</span>}
+              {subtitle && <span>{subtitle}</span>}
+              {lead.instagram && <span>@{lead.instagram}</span>}
+              <FlagBadges doNotContact={lead.doNotContact} emailBounced={lead.emailBounced} />
+            </div>
           </div>
         </div>
 
@@ -87,7 +119,7 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, 
             else commitStatus(to);
           }}
         >
-          <SelectTrigger className="w-44" aria-label="Status">
+          <SelectTrigger className="w-full shrink-0 sm:w-44" aria-label="Status">
             <StatusBadge status={status} />
           </SelectTrigger>
           <SelectContent>
@@ -136,6 +168,15 @@ export function LeadHeader({ ws, lead, emailCtx, sequences, activeSequenceName, 
           </Link>
         </Button>
       </div>
+
+      <dl className="grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+        {summary.map(([k, v]) => (
+          <div key={k} className="min-w-0">
+            <dt className="type-label">{k}</dt>
+            <dd className="mt-1 truncate text-sm tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
 
       <LogActivityDialog ws={ws} leadId={lead.id} type={logType} onClose={() => setLogType(null)} />
       <LostReasonDialog

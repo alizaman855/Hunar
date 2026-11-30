@@ -16,10 +16,9 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowRightLeft, BellRing } from "lucide-react";
+import { ArrowRightLeft, BellRing, Package } from "lucide-react";
 import { toast } from "sonner";
 import type { LeadStatus } from "@prisma/client";
-import { countryFlag } from "@/lib/countries";
 import { relativeDue } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import {
@@ -109,12 +108,12 @@ export function KanbanBoard({ ws, leads, tz, dueBefore }: Props) {
             type="button"
             onClick={() => columnRefs.current[s]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" })}
             className={cn(
-              "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-surface px-3 text-xs font-medium whitespace-nowrap",
+              "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-surface px-3 text-xs font-medium whitespace-nowrap hover:bg-raised",
             )}
           >
             <span aria-hidden className={cn("size-2 rounded-full", LEAD_STATUS_DOT[s])} />
             {LEAD_STATUS_LABEL[s]}
-            <span className="tabular-nums opacity-70">{byStatus[s].length}</span>
+            <span className="text-muted-foreground tabular-nums">{byStatus[s].length}</span>
           </button>
         ))}
       </nav>
@@ -136,7 +135,7 @@ export function KanbanBoard({ ws, leads, tz, dueBefore }: Props) {
             </Column>
           ))}
         </div>
-        <DragOverlay>{activeLead ? <CardBody lead={activeLead} tz={tz} className="rotate-2 shadow-xl" /> : null}</DragOverlay>
+        <DragOverlay>{activeLead ? <CardBody lead={activeLead} tz={tz} className="rotate-1 border-gold-fill bg-raised" /> : null}</DragOverlay>
       </DndContext>
 
       <LostReasonDialog
@@ -172,12 +171,15 @@ function Column({
       }}
       aria-label={`${LEAD_STATUS_LABEL[status]} (${count})`}
       className={cn(
-        "flex w-[85vw] shrink-0 snap-start flex-col rounded-lg border bg-muted/40 sm:w-72",
-        isOver && "border-primary bg-accent/60",
+        "flex w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-lg border border-border bg-background/60 sm:w-72",
+        isOver && "border-gold-fill bg-raised/60",
       )}
     >
-      <header className="flex items-center justify-between px-3 py-2">
-        <StatusBadge status={status} />
+      <header className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+        <span className="type-label inline-flex items-center gap-2">
+          <span aria-hidden className={cn("size-2 shrink-0 rounded-full", LEAD_STATUS_DOT[status])} />
+          {LEAD_STATUS_LABEL[status]}
+        </span>
         <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
       </header>
       <div className="flex max-h-[calc(100dvh-17rem)] min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">{children}</div>
@@ -203,9 +205,9 @@ function DraggableCard({ lead, ws, tz, onMove }: { lead: LeadRow; ws: string; tz
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                size="icon"
+                size="icon-xs"
                 variant="ghost"
-                className="size-7 shrink-0"
+                className="-mt-1 -mr-1 shrink-0"
                 aria-label={`Move ${lead.businessName} to…`}
                 // Don't start a drag from the menu button.
                 onPointerDown={(e) => e.stopPropagation()}
@@ -244,13 +246,13 @@ function CardBody({
 }) {
   const due = relativeDue(lead.nextFollowUpAt, tz);
   return (
-    <article className={cn("rounded-md border bg-card p-2.5 text-sm shadow-xs", className)}>
-      <div className="flex items-start justify-between gap-1">
+    <article className={cn("flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-sm transition-colors hover:bg-raised", className)}>
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {href ? (
             <Link
               href={href}
-              className="block truncate font-medium hover:text-gold hover:underline"
+              className="block truncate rounded-sm font-medium hover:text-gold hover:underline"
               onPointerDown={(e) => e.stopPropagation()}
             >
               {lead.businessName}
@@ -259,29 +261,43 @@ function CardBody({
             <span className="block truncate font-medium">{lead.businessName}</span>
           )}
           <span className="block truncate text-xs text-muted-foreground">
-            {[lead.country && `${countryFlag(lead.country)} ${lead.country}`, LEAD_TYPE_LABEL[lead.type], lead.contactPerson]
+            {[lead.contactPerson, LEAD_TYPE_LABEL[lead.type], lead.country]
               .filter(Boolean)
               .join(" · ")}
           </span>
         </div>
         {menu}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-        {lead.productInterest && <span className="rounded bg-muted px-1.5 py-0.5">{lead.productInterest}</span>}
-        {lead.instagram && <span className="text-muted-foreground">@{lead.instagram}</span>}
-        <FlagBadges doNotContact={lead.doNotContact} emailBounced={lead.emailBounced} />
-        {due && (
-          <span
-            className={cn(
-              "ml-auto inline-flex items-center gap-1",
-              due.overdue ? "font-medium text-destructive" : due.today ? "font-medium text-gold" : "text-muted-foreground",
-            )}
-          >
-            <BellRing className="size-3" />
-            {due.label}
-          </span>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <StatusBadge status={lead.status} className="text-xs" />
+        <span className="inline-flex flex-wrap items-center justify-end gap-2">
+          <FlagBadges doNotContact={lead.doNotContact} emailBounced={lead.emailBounced} />
+          {lead.instagram && <span className="max-w-32 truncate text-muted-foreground">@{lead.instagram}</span>}
+        </span>
       </div>
+      {(lead.productInterest || due) && (
+        <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
+          {lead.productInterest ? (
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <Package className="size-3.5 shrink-0" aria-hidden />
+              <span className="truncate">{lead.productInterest}</span>
+            </span>
+          ) : (
+            <span />
+          )}
+          {due && (
+            <span
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1",
+                due.overdue ? "font-medium text-destructive" : due.today ? "font-medium text-gold" : "text-muted-foreground",
+              )}
+            >
+              <BellRing className="size-3.5" aria-hidden />
+              {due.label}
+            </span>
+          )}
+        </div>
+      )}
     </article>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { countryFlag, countryName, listCountries } from "@/lib/countries";
+import { countryName, listCountries } from "@/lib/countries";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -37,9 +37,9 @@ export function CountrySelect({ value, onChange, id, className, autoOpen }: Prop
       <PopoverTrigger asChild>
         <Button id={id} variant="outline" role="combobox" aria-expanded={open} className={cn("w-full justify-between font-normal", className)}>
           <span className="truncate">
-            {value ? `${countryFlag(value)} ${countryName(value)}` : <span className="text-muted-foreground">Select country</span>}
+            {value ? countryName(value) : <span className="text-subtle">Select country</span>}
           </span>
-          <ChevronsUpDown className="size-4 opacity-50" />
+          <ChevronsUpDown className="size-4 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-0" align="start">
@@ -58,8 +58,8 @@ export function CountrySelect({ value, onChange, id, className, autoOpen }: Prop
               <CommandGroup key={i} heading={i === 0 ? "Main markets" : "All countries"}>
                 {group.map((c) => (
                   <CommandItem key={c.code} value={`${c.name} ${c.code}`} onSelect={() => pick(c.code)}>
-                    <span aria-hidden>{countryFlag(c.code)}</span>
                     {c.name}
+                    <span className="text-xs text-muted-foreground">{c.code}</span>
                     <Check className={cn("ml-auto size-4", value === c.code ? "opacity-100" : "opacity-0")} />
                   </CommandItem>
                 ))}

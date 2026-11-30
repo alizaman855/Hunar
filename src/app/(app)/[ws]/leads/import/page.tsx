@@ -17,7 +17,7 @@ export default async function ImportPage({ params }: Props) {
 
   return (
     <>
-      <Link href={`/${ws}/leads`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link href={`/${ws}/leads`} className="type-label mb-3 inline-flex items-center gap-1 rounded-sm hover:text-foreground">
         <ArrowLeft className="size-4" /> Leads
       </Link>
       <PageHeader

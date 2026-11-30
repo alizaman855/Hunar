@@ -51,7 +51,7 @@ export function EditableField(props: EditableFieldProps) {
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={props.value} disabled={pending} onCheckedChange={(v) => save(Boolean(v))} />
           {props.description}
-          {pending && <Loader2 className="size-3.5 animate-spin" />}
+          {pending && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
         </label>
       </Row>
     );
@@ -70,7 +70,7 @@ export function EditableField(props: EditableFieldProps) {
             className="h-8 w-full max-w-56"
           />
           {props.nullable && props.value && (
-            <Button variant="ghost" size="icon" className="size-7" aria-label={`Clear ${label}`} onClick={() => save(null)}>
+            <Button variant="ghost" size="icon-xs" aria-label={`Clear ${label}`} onClick={() => save(null)}>
               <X className="size-3.5" />
             </Button>
           )}
@@ -98,11 +98,11 @@ export function EditableField(props: EditableFieldProps) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="group flex w-full min-w-0 items-start gap-2 rounded px-1 py-0.5 text-left text-sm hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:outline-none"
+          className="group flex w-full min-w-0 items-start gap-2 rounded-sm px-1 py-0.5 text-left text-sm hover:bg-raised focus-visible:bg-raised"
           aria-label={`Edit ${label}`}
         >
           <span className="min-w-0 flex-1 break-words">{display ?? fallbackDisplay(props)}</span>
-          <Pencil className="mt-0.5 size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50 group-focus-visible:opacity-50" />
+          <Pencil className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
         </button>
       )}
     </Row>
@@ -183,16 +183,16 @@ function Editor(
       ) : (
         <Input
           {...common}
-          className="h-8 text-sm"
+          className="text-sm md:h-8"
           type={props.kind === "date" ? "date" : props.kind === "email" ? "email" : props.kind === "tel" ? "tel" : "text"}
           inputMode={props.kind === "number" ? "decimal" : props.kind === "url" ? "url" : undefined}
           placeholder={props.kind === "tags" ? "comma, separated" : "placeholder" in props ? props.placeholder : undefined}
         />
       )}
-      <Button size="icon" variant="ghost" className="size-8 shrink-0" onClick={commit} disabled={props.pending} aria-label="Save">
+      <Button size="icon-sm" variant="ghost" className="shrink-0" onClick={commit} disabled={props.pending} aria-label="Save">
         {props.pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
       </Button>
-      <Button size="icon" variant="ghost" className="size-8 shrink-0" onClick={props.onCancel} disabled={props.pending} aria-label="Cancel">
+      <Button size="icon-sm" variant="ghost" className="shrink-0" onClick={props.onCancel} disabled={props.pending} aria-label="Cancel">
         <X className="size-4" />
       </Button>
     </div>
@@ -202,7 +202,7 @@ function Editor(
 function Row({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-2 py-1.5 break-words sm:grid-cols-[9rem_minmax(0,1fr)]", className)}>
-      <dt className="pt-1 text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className="type-label pt-1">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );

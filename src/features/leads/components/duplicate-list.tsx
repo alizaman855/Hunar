@@ -8,7 +8,7 @@ export function DuplicateList({ matches }: { matches: Pick<DuplicateMatch, "id" 
   return (
     <ul className="flex flex-col gap-1.5">
       {matches.map((m) => (
-        <li key={m.id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
+        <li key={m.id} className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm">
           <span className="min-w-0">
             <span className="block truncate font-medium">{m.businessName}</span>
             <span className="text-xs text-muted-foreground">
@@ -18,9 +18,9 @@ export function DuplicateList({ matches }: { matches: Pick<DuplicateMatch, "id" 
           <Link
             href={`/${m.workspaceSlug}/leads/${m.id}`}
             target="_blank"
-            className="inline-flex shrink-0 items-center gap-1 text-xs text-gold hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 rounded-sm text-xs text-gold hover:underline"
           >
-            Open <ExternalLink className="size-3" />
+            Open <ExternalLink className="size-3.5" />
           </Link>
         </li>
       ))}

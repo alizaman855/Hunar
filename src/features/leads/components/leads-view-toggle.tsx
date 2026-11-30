@@ -11,12 +11,12 @@ export function LeadsViewToggle({ ws, view }: { ws: string; view: "table" | "boa
   const qs = params.toString() ? `?${params.toString()}` : "";
   const item = (active: boolean) =>
     cn(
-      "inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-sm transition-colors",
-      active ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground",
+      "inline-flex h-10 items-center gap-1.5 rounded-sm px-2.5 text-[13px] transition-colors md:h-7 [&_svg]:text-muted-foreground",
+      active ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
   return (
-    <div role="tablist" aria-label="Leads view" className="inline-flex rounded-md bg-muted p-0.5">
+    <div role="tablist" aria-label="Leads view" className="inline-flex rounded-md border border-border bg-surface p-0.5">
       <Link role="tab" aria-selected={view === "table"} href={`/${ws}/leads${qs}`} className={item(view === "table")}>
         <Table2 className="size-4" /> Table
       </Link>

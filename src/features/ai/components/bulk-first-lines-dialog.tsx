@@ -57,13 +57,13 @@ export function BulkFirstLinesDialog({ ws, ids, onClose, onDone }: { ws: string;
         {error && <p className="text-sm text-destructive">{error}</p>}
         {!rows && !error && (
           <p className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Writing {Math.min(ids.length, BULK_FIRST_LINES_MAX)} first lines…
+            <Loader2 className="size-4 animate-spin text-muted-foreground" /> Writing {Math.min(ids.length, BULK_FIRST_LINES_MAX)} first lines…
           </p>
         )}
         {rows && (
           <ul className="grid gap-3">
             {rows.map((r) => (
-              <li key={r.leadId} className="grid gap-1.5 rounded-md border p-3">
+              <li key={r.leadId} className="grid gap-2 rounded-lg border border-border bg-surface p-3">
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <Checkbox checked={r.approved} disabled={!r.text} onCheckedChange={(v) => update(r.leadId, { approved: Boolean(v) })} />
                   {r.businessName}

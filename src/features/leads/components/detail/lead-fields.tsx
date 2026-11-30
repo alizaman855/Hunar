@@ -27,10 +27,10 @@ const ext = (href: string, text: string) => (
     target="_blank"
     rel="noreferrer"
     onClick={(e) => e.stopPropagation()}
-    className="inline-flex items-center gap-1 text-gold hover:underline"
+    className="inline-flex max-w-full items-center gap-1 rounded-sm text-gold hover:underline"
   >
-    {text}
-    <ExternalLink className="size-3" />
+    <span className="truncate">{text}</span>
+    <ExternalLink className="size-3.5 shrink-0" />
   </a>
 );
 
@@ -146,8 +146,8 @@ export function LeadFields({ ws, lead, tz, aiEnabled }: Props) {
               display={lead.firstContactAt ? formatDate(lead.firstContactAt, tz) : undefined}
             />
             <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 py-1.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
-              <dt className="pt-1 text-xs font-medium text-muted-foreground">Last contact</dt>
-              <dd className="px-1 py-0.5 text-sm">{formatDate(lead.lastContactAt, tz)}</dd>
+              <dt className="type-label pt-1">Last contact</dt>
+              <dd className="px-1 py-0.5 text-sm tabular-nums">{formatDate(lead.lastContactAt, tz)}</dd>
             </div>
             {lead.status === "LOST" && (
               <EditableField label="Lost reason" kind="text" value={lead.lostReason} onSave={save("lostReason")} />
