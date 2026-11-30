@@ -19,7 +19,7 @@ export default async function SettingsPage({ params }: Props) {
   return (
     <>
       <PageHeader title="Settings" description="Shared by every workspace, except the per-page section." />
-      <div className="grid max-w-4xl gap-4">
+      <div className="grid max-w-4xl gap-6">
         <SendingForm
           effectiveLimit={effectiveDailyLimit(s)}
           warmupSince={s.warmupStartedAt ? formatDate(s.warmupStartedAt, s.businessTimezone) : null}
@@ -41,7 +41,7 @@ export default async function SettingsPage({ params }: Props) {
             <CardTitle>Pages</CardTitle>
             <CardDescription>The From name and signature on each page&apos;s emails, and its daily Instagram DM limit.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-3">
+          <CardContent className="grid gap-4">
             {workspaces.map((w) => (
               <WorkspaceForm key={w.id} workspace={{ id: w.id, handle: w.handle, fromName: w.fromName, defaultSignature: w.defaultSignature ?? "", dmDailyLimit: w.dmDailyLimit }} />
             ))}

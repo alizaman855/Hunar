@@ -77,13 +77,13 @@ export function SendingForm({ initial, effectiveLimit, warmupSince }: { initial:
       <CardHeader>
         <CardTitle>Email sending</CardTitle>
         <CardDescription>
-          Today&apos;s limit: <span className="font-medium text-foreground tabular-nums">{effectiveLimit}</span> emails
+          Today&apos;s limit: <span className="font-medium text-gold tabular-nums">{effectiveLimit}</span> emails
           {initial.warmupMode && warmupSince ? ` (warm-up since ${warmupSince})` : ""}. One-off sends and sequences share it.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-4 sm:grid-cols-3"
           onSubmit={(e) => {
             e.preventDefault();
             submit(() => saveSendingSettings(values()));
@@ -105,7 +105,7 @@ export function SendingForm({ initial, effectiveLimit, warmupSince }: { initial:
             <Input id="st-max" {...text("maxGapMinutes")} />
           </Field>
           <div />
-          <label className="flex items-start gap-2 text-sm sm:col-span-3">
+          <label className="flex items-start gap-3 text-sm sm:col-span-3">
             <Checkbox checked={f.warmupMode as boolean} onCheckedChange={(v) => setF({ ...f, warmupMode: Boolean(v) })} className="mt-0.5" />
             <span>
               <span className="font-medium">Warm-up</span>
@@ -123,7 +123,7 @@ export function SendingForm({ initial, effectiveLimit, warmupSince }: { initial:
               <div />
             </>
           )}
-          <label className="flex items-start gap-2 text-sm sm:col-span-3">
+          <label className="flex items-start gap-3 text-sm sm:col-span-3">
             <Checkbox checked={f.dryRun as boolean} onCheckedChange={(v) => setF({ ...f, dryRun: Boolean(v) })} className="mt-0.5" />
             <span>
               <span className="font-medium">Dry run</span>
@@ -150,7 +150,7 @@ export function BusinessForm({ initial }: { initial: { usdToPkrRate: number; bus
       </CardHeader>
       <CardContent>
         <form
-          className="grid gap-3 sm:grid-cols-2"
+          className="grid gap-4 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             submit(() => saveBusinessSettings({ ...f, usdToPkrRate: num(f.usdToPkrRate) }));
@@ -180,13 +180,13 @@ export function WorkspaceForm({ workspace }: { workspace: { id: string; handle: 
   const { pending, errors, submit } = useSubmit();
   return (
     <form
-      className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_8rem]"
+      className="grid gap-4 rounded-lg border border-border bg-background p-4 sm:grid-cols-[1fr_8rem]"
       onSubmit={(e) => {
         e.preventDefault();
         submit(() => saveWorkspaceSettings(workspace.id, { ...f, dmDailyLimit: num(f.dmDailyLimit) }), `@${workspace.handle} saved`);
       }}
     >
-      <p className="font-medium sm:col-span-2">@{workspace.handle}</p>
+      <p className="text-sm font-medium sm:col-span-2">@{workspace.handle}</p>
       <Field label="From name" id={`ws-from-${workspace.id}`} error={errors.fromName?.[0]}>
         <Input id={`ws-from-${workspace.id}`} value={f.fromName} onChange={(e) => setF({ ...f, fromName: e.target.value })} />
       </Field>
@@ -220,7 +220,7 @@ export function PasswordForm() {
       </CardHeader>
       <CardContent>
         <form
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-4 sm:grid-cols-3"
           onSubmit={(e) => {
             e.preventDefault();
             submit(() => changePassword(f), "Password changed", () => setF(blank));

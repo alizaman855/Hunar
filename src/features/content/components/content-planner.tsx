@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Film, Image as ImageIcon, Images, Plus, Squa
 import type { PostStatus, PostType } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { StatusDot } from "@/components/ui/status-dot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { calendarDays, POST_STATUS_LABEL, POST_TYPE_LABEL, shiftAnchor, type CalendarView } from "@/features/content/model";
@@ -13,10 +14,11 @@ import type { PostRow } from "@/features/content/queries";
 import { PostDialog, type WorkspaceOption } from "@/features/content/components/post-dialog";
 import { ImportContentDialog } from "@/features/content/components/import-content-dialog";
 
-const STATUS_CLASS: Record<PostStatus, string> = {
-  IDEA: "border-dashed bg-muted/40 text-muted-foreground",
-  READY: "border-tone-ink/30 bg-tone-ink-soft",
-  POSTED: "border-tone-olive/30 bg-tone-olive-soft",
+// Post state = dot hue (ledger status tokens); ideas also get a dashed hairline.
+const STATUS_DOT: Record<PostStatus, string> = {
+  IDEA: "bg-status-not-contacted",
+  READY: "bg-status-messaged",
+  POSTED: "bg-status-order",
 };
 const TYPE_ICON: Record<PostType, typeof ImageIcon> = { IMAGE: ImageIcon, CAROUSEL: Images, REEL: Film, STORY: Square };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -50,11 +52,16 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
         key={p.id}
         type="button"
         onClick={() => setEditing({ post: p, date: p.date })}
-        className={cn("flex w-full items-center gap-1 rounded border px-1.5 py-0.5 text-left text-xs hover:border-gold", STATUS_CLASS[p.status])}
+        className={cn(
+          "flex min-h-7 w-full items-center gap-1.5 rounded-sm border border-border bg-surface px-1.5 py-1 text-left text-xs hover:bg-raised",
+          p.status === "IDEA" && "border-dashed text-muted-foreground",
+        )}
         title={`${POST_TYPE_LABEL[p.type]} · ${POST_STATUS_LABEL[p.status]}${p.product ? ` · ${p.product}` : ""}`}
       >
-        {multi && <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: p.workspace.color }} />}
-        <Icon className="size-3 shrink-0" aria-label={POST_TYPE_LABEL[p.type]} />
+        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[p.status])} />
+        {/* Workspace identity color comes from the database (one per Instagram page). */}
+        {multi && <span aria-hidden className="size-1.5 shrink-0 rounded-[1px]" style={{ backgroundColor: p.workspace.color }} />}
+        <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-label={POST_TYPE_LABEL[p.type]} />
         <span className={cn("truncate", compact && "max-sm:hidden")}>{p.product || p.caption || POST_TYPE_LABEL[p.type]}</span>
       </button>
     );
@@ -65,15 +72,15 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
       <div className="flex flex-wrap items-center gap-2">
         {view !== "list" && (
           <>
-            <Button asChild size="icon" variant="outline" className="size-8" aria-label="Previous">
+            <Button asChild size="icon" variant="outline" aria-label="Previous">
               <Link href={href(view, shiftAnchor(view, anchor, -1))}>
                 <ChevronLeft className="size-4" />
               </Link>
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild variant="outline">
               <Link href={href(view, today)}>Today</Link>
             </Button>
-            <Button asChild size="icon" variant="outline" className="size-8" aria-label="Next">
+            <Button asChild size="icon" variant="outline" aria-label="Next">
               <Link href={href(view, shiftAnchor(view, anchor, 1))}>
                 <ChevronRight className="size-4" />
               </Link>
@@ -81,21 +88,24 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
           </>
         )}
         <h2 className="type-section-title mr-auto ml-1">{title}</h2>
-        <div role="tablist" className="inline-flex rounded-md bg-muted p-0.5 text-sm">
+        <div role="tablist" className="inline-flex h-11 rounded-md border border-border bg-surface p-0.5 text-sm md:h-9">
           {(["month", "week", "list"] as const).map((v) => (
             <Link
               key={v}
               role="tab"
               aria-selected={view === v}
               href={href(v)}
-              className={cn("rounded px-2.5 py-1 capitalize", view === v ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground")}
+              className={cn(
+                "inline-flex items-center rounded-sm px-3 capitalize",
+                view === v ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
             >
               {v}
             </Link>
           ))}
         </div>
         <ImportContentDialog ws={ws} />
-        <Button size="sm" onClick={() => setEditing({ post: null, date: view === "list" ? today : anchor })}>
+        <Button onClick={() => setEditing({ post: null, date: view === "list" ? today : anchor })}>
           <Plus className="size-4" /> New post
         </Button>
       </div>
@@ -105,28 +115,28 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="text-xs">Date</TableHead>
-                {multi && <TableHead className="text-xs">Page</TableHead>}
-                <TableHead className="text-xs">Type</TableHead>
-                <TableHead className="text-xs">Product / caption</TableHead>
-                <TableHead className="text-xs">Status</TableHead>
-                <TableHead className="text-right text-xs">Likes</TableHead>
-                <TableHead className="text-right text-xs">Comments</TableHead>
-                <TableHead className="text-right text-xs">DMs</TableHead>
+                <TableHead>Date</TableHead>
+                {multi && <TableHead>Page</TableHead>}
+                <TableHead>Type</TableHead>
+                <TableHead>Product / caption</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Likes</TableHead>
+                <TableHead className="text-right">Comments</TableHead>
+                <TableHead className="text-right">DMs</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {posts.map((p) => (
                 <TableRow key={p.id} className="cursor-pointer" onClick={() => setEditing({ post: p, date: p.date })}>
-                  <TableCell className={cn("text-xs whitespace-nowrap tabular-nums", p.date === today && "font-semibold text-gold")}>{p.date || "No date"}</TableCell>
-                  {multi && <TableCell className="text-xs">@{p.workspace.handle}</TableCell>}
-                  <TableCell className="text-xs">{POST_TYPE_LABEL[p.type]}</TableCell>
+                  <TableCell className={cn("whitespace-nowrap tabular-nums", p.date === today && "font-semibold text-gold")}>{p.date || "No date"}</TableCell>
+                  {multi && <TableCell className="text-muted-foreground">@{p.workspace.handle}</TableCell>}
+                  <TableCell className="text-muted-foreground">{POST_TYPE_LABEL[p.type]}</TableCell>
                   <TableCell className="max-w-md">
-                    <p className="truncate text-sm font-medium">{p.product || "—"}</p>
+                    <p className="truncate font-medium">{p.product || "—"}</p>
                     {p.caption && <p className="truncate text-xs text-muted-foreground">{p.caption}</p>}
                   </TableCell>
                   <TableCell>
-                    <span className={cn("rounded border px-1.5 py-0.5 text-xs", STATUS_CLASS[p.status])}>{POST_STATUS_LABEL[p.status]}</span>
+                    <StatusDot dotClassName={STATUS_DOT[p.status]}>{POST_STATUS_LABEL[p.status]}</StatusDot>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{p.likes}</TableCell>
                   <TableCell className="text-right tabular-nums">{p.comments}</TableCell>
@@ -146,9 +156,9 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_14rem]">
           <div className="overflow-hidden rounded-lg border bg-card">
-            <div className="grid grid-cols-7 border-b bg-muted/40 text-center text-xs font-medium text-muted-foreground">
+            <div className="grid grid-cols-7 border-b border-border text-center">
               {WEEKDAYS.map((d) => (
-                <div key={d} className="py-1.5">
+                <div key={d} className="type-label py-2">
                   {d}
                 </div>
               ))}
@@ -160,19 +170,29 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
                 return (
                   <div
                     key={day}
-                    className={cn("group flex flex-col gap-1 border-r border-b p-1 last:border-r-0 nth-[7n]:border-r-0", view === "week" ? "min-h-64" : "min-h-24", outside && "bg-muted/30")}
+                    className={cn(
+                      "group flex min-w-0 flex-col gap-1 border-r border-b border-border p-1 last:border-r-0 nth-[7n]:border-r-0",
+                      view === "week" ? "min-h-64" : "min-h-24",
+                      outside && "bg-background",
+                    )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className={cn("text-xs tabular-nums", outside && "text-muted-foreground", day === today && "rounded bg-gold px-1 font-semibold text-white")}>
+                      <span
+                        className={cn(
+                          "px-1 text-xs tabular-nums",
+                          outside && "text-subtle",
+                          day === today && "rounded-sm bg-gold-fill font-semibold text-primary-foreground",
+                        )}
+                      >
                         {Number(day.slice(8))}
                       </span>
                       <button
                         type="button"
                         onClick={() => setEditing({ post: null, date: day })}
-                        className="rounded p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
+                        className="rounded-sm p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 max-md:opacity-100"
                         aria-label={`New post on ${day}`}
                       >
-                        <Plus className="size-3" />
+                        <Plus className="size-3.5" />
                       </button>
                     </div>
                     {items.map((p) => chip(p, view === "month"))}
@@ -183,8 +203,8 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
           </div>
           <Card>
             <CardContent className="grid gap-2">
-              <p className="text-sm font-medium">Ideas without a date</p>
-              {unscheduled.length ? unscheduled.map((p) => chip(p, false)) : <p className="text-xs text-muted-foreground">None.</p>}
+              <p className="type-label">Ideas without a date</p>
+              {unscheduled.length ? unscheduled.map((p) => chip(p, false)) : <p className="text-[13px] text-subtle">None.</p>}
             </CardContent>
           </Card>
         </div>

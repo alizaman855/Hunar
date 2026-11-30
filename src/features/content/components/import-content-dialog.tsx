@@ -77,13 +77,13 @@ export function ImportContentDialog({ ws }: { ws: string }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-xs">Row</TableHead>
-                      <TableHead className="text-xs">Date</TableHead>
-                      <TableHead className="text-xs">Page</TableHead>
-                      <TableHead className="text-xs">Type</TableHead>
-                      <TableHead className="text-xs">Product / caption</TableHead>
-                      <TableHead className="text-xs">Status</TableHead>
-                      <TableHead className="text-xs">Result</TableHead>
+                      <TableHead>Row</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Page</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Product / caption</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Result</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -101,10 +101,10 @@ export function ImportContentDialog({ ws }: { ws: string }) {
                           ) : r.duplicate ? (
                             <span className="text-muted-foreground">Already imported</span>
                           ) : (
-                            <span className="text-tone-olive">New</span>
+                            <span className="text-foreground">New</span>
                           )}
                           {r.warnings.map((w) => (
-                            <p key={w} className="text-tone-ochre">
+                            <p key={w} className="text-muted-foreground">
                               {w}
                             </p>
                           ))}
