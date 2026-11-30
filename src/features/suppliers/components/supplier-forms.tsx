@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { stars } from "../format";
 import { Loader2, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,6 @@ export function WhatsAppLink({ phone, text = "Hi" }: { phone: string | null; tex
   );
 }
 
-export const stars = (n: number | null) => (n ? "★".repeat(n) + "☆".repeat(5 - n) : "—");
 
 type Supplier = { id: string; name: string; contactPerson: string | null; phone: string | null; location: string | null; qualityRating: number | null; notes: string | null };
 

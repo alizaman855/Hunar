@@ -6,7 +6,8 @@ import { getWorkspaceContext } from "@/server/auth/guards";
 import { getSettings } from "@/server/settings";
 import { listProductOptions, listSuppliers } from "@/features/suppliers/queries";
 import { MarginCalculator } from "@/features/suppliers/components/margin-calculator";
-import { stars, SupplierDialog, WhatsAppLink } from "@/features/suppliers/components/supplier-forms";
+import { SupplierDialog, WhatsAppLink } from "@/features/suppliers/components/supplier-forms";
+import { stars } from "@/features/suppliers/format";
 
 export const metadata: Metadata = { title: "Suppliers" };
 
