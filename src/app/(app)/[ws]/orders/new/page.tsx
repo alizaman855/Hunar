@@ -34,7 +34,7 @@ export default async function NewOrderPage({ params, searchParams }: Props) {
   return (
     <>
       <Link href={`/${ws}/leads/${lead.id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {lead.businessName}
+        <ArrowLeft aria-hidden className="size-4" /> {lead.businessName}
       </Link>
       <PageHeader
         title="New order"

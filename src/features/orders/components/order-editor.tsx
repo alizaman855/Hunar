@@ -64,7 +64,7 @@ export function OrderEditor({ ws, order, today }: { ws: string; order: OrderEdit
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <CardHeader className="pb-0">
+        <CardHeader>
           <CardTitle>Status & shipping</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
@@ -99,35 +99,37 @@ export function OrderEditor({ ws, order, today }: { ws: string; order: OrderEdit
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="pb-0">
+        <CardHeader>
           <CardTitle>Payments</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <Field label="Advance paid (USD)" id="o-adv" error={errors.advancePaidUsd?.[0]}>
-            <Input id="o-adv" inputMode="decimal" value={f.advancePaidUsd} onChange={set("advancePaidUsd")} placeholder={(order.totalUsd / 2).toFixed(2)} />
+            <Input id="o-adv" inputMode="decimal" className="tabular-nums" value={f.advancePaidUsd} onChange={set("advancePaidUsd")} placeholder={(order.totalUsd / 2).toFixed(2)} />
           </Field>
           <Field label="Advance date" id="o-adv-date">
             <Input id="o-adv-date" type="date" value={f.advancePaidAt} onChange={set("advancePaidAt")} />
           </Field>
           <Field label="Balance paid (USD)" id="o-bal" error={errors.balancePaidUsd?.[0]}>
-            <Input id="o-bal" inputMode="decimal" value={f.balancePaidUsd} onChange={set("balancePaidUsd")} />
+            <Input id="o-bal" inputMode="decimal" className="tabular-nums" value={f.balancePaidUsd} onChange={set("balancePaidUsd")} />
           </Field>
           <Field label="Balance date" id="o-bal-date">
             <Input id="o-bal-date" type="date" value={f.balancePaidAt} onChange={set("balancePaidAt")} />
           </Field>
-          <dl className="grid grid-cols-2 gap-1 rounded-md border bg-muted/30 p-3 text-sm sm:col-span-2">
-            <dt className="text-muted-foreground">Total</dt>
+          <dl className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 rounded-md border border-border p-3 text-sm sm:col-span-2">
+            <dt className="type-label">Total</dt>
             <dd className="text-right tabular-nums">{formatUsd(order.totalUsd)}</dd>
-            <dt className="text-muted-foreground">Paid</dt>
+            <dt className="type-label">Paid</dt>
             <dd className="text-right tabular-nums">{formatUsd(advance + balance)}</dd>
-            <dt className="font-medium">Outstanding</dt>
-            <dd className={cn("text-right font-semibold tabular-nums", due > 0 ? "text-tone-ochre" : due < 0 && "text-destructive")}>{formatUsd(due)}</dd>
+            <dt className="type-label border-t border-border pt-2 text-foreground">Outstanding</dt>
+            <dd className={cn("border-t border-border pt-2 text-right text-[15px] font-medium tabular-nums", due > 0 ? "text-gold" : due < 0 ? "text-destructive" : "text-muted-foreground")}>
+              {formatUsd(due)}
+            </dd>
           </dl>
         </CardContent>
       </Card>
       <div className="flex justify-end lg:col-span-2">
         <Button onClick={save} disabled={pending}>
-          {pending && <Loader2 className="size-4 animate-spin" />} Save order
+          {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save order
         </Button>
       </div>
     </div>

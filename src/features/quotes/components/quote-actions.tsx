@@ -59,16 +59,16 @@ export function QuoteActions({ ws, quote, lead, emailCtx }: Props) {
       </Select>
       <Button asChild size="sm" variant="outline">
         <a href={`/${ws}/quotes/${quote.id}/pdf`}>
-          <Download className="size-4" /> Download PDF
+          <Download aria-hidden className="size-4" /> Download PDF
         </a>
       </Button>
       <Button size="sm" variant="outline" onClick={emailQuote}>
-        <Mail className="size-4" /> Email quote
+        <Mail aria-hidden className="size-4" /> Email quote
       </Button>
       {quote.status === "ACCEPTED" && (
         <Button asChild size="sm">
           <Link href={`/${ws}/orders/new?leadId=${lead.id}&quoteId=${quote.id}`}>
-            <PackagePlus className="size-4" /> Create order
+            <PackagePlus aria-hidden className="size-4" /> Create order
           </Link>
         </Button>
       )}

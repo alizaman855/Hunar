@@ -30,18 +30,19 @@ export function WhatsAppLink({ phone, text = "Hi" }: { phone: string | null; tex
   const href = whatsappLink(phone, text);
   if (!href) return null;
   return (
-    <Button asChild size="sm" variant="outline" className="h-7">
+    <Button asChild size="xs" variant="outline">
       <a href={href} target="_blank" rel="noreferrer">
-        <MessageCircle className="size-3.5" /> WhatsApp
+        <MessageCircle aria-hidden /> WhatsApp
       </a>
     </Button>
   );
 }
 
-
 type Supplier = { id: string; name: string; contactPerson: string | null; phone: string | null; location: string | null; qualityRating: number | null; notes: string | null };
 
-export function SupplierDialog({ ws, supplier }: { ws: string; supplier: Supplier | null }) {
+type TriggerVariant = "default" | "outline";
+
+export function SupplierDialog({ ws, supplier, variant }: { ws: string; supplier: Supplier | null; variant?: TriggerVariant }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({
     name: supplier?.name ?? "",
@@ -68,8 +69,8 @@ export function SupplierDialog({ ws, supplier }: { ws: string; supplier: Supplie
 
   return (
     <>
-      <Button size="sm" variant={supplier ? "outline" : "default"} onClick={() => setOpen(true)}>
-        {supplier ? <Pencil className="size-4" /> : <Plus className="size-4" />} {supplier ? "Edit" : "New supplier"}
+      <Button size="sm" variant={variant ?? (supplier ? "outline" : "default")} onClick={() => setOpen(true)}>
+        {supplier ? <Pencil aria-hidden className="size-4" /> : <Plus aria-hidden className="size-4" />} {supplier ? "Edit" : "New supplier"}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -115,7 +116,7 @@ export function SupplierDialog({ ws, supplier }: { ws: string; supplier: Supplie
               Cancel
             </Button>
             <Button onClick={save} disabled={pending || !f.name.trim()}>
-              {pending && <Loader2 className="size-4 animate-spin" />} Save
+              {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -138,7 +139,7 @@ type Product = {
 
 const str = (n: number | null) => (n === null ? "" : String(n));
 
-export function ProductDialog({ ws, supplierId, product }: { ws: string; supplierId: string; product: Product | null }) {
+export function ProductDialog({ ws, supplierId, product, variant }: { ws: string; supplierId: string; product: Product | null; variant?: TriggerVariant }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({
     name: product?.name ?? "",
@@ -184,12 +185,12 @@ export function ProductDialog({ ws, supplierId, product }: { ws: string; supplie
   return (
     <>
       {product ? (
-        <Button size="icon" variant="ghost" className="size-8" aria-label={`Edit ${product.name}`} onClick={() => setOpen(true)}>
-          <Pencil className="size-4" />
+        <Button size="icon-sm" variant="ghost" aria-label={`Edit ${product.name}`} onClick={() => setOpen(true)}>
+          <Pencil aria-hidden className="size-4" />
         </Button>
       ) : (
-        <Button size="sm" onClick={() => setOpen(true)}>
-          <Plus className="size-4" /> Add product
+        <Button size="sm" variant={variant ?? "default"} onClick={() => setOpen(true)}>
+          <Plus aria-hidden className="size-4" /> Add product
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -216,7 +217,7 @@ export function ProductDialog({ ws, supplierId, product }: { ws: string; supplie
               Cancel
             </Button>
             <Button onClick={save} disabled={pending || !f.name.trim()}>
-              {pending && <Loader2 className="size-4 animate-spin" />} Save
+              {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -229,9 +230,9 @@ export function DeleteProductButton({ ws, supplierId, product }: { ws: string; s
   const [pending, start] = useTransition();
   return (
     <Button
-      size="icon"
+      size="icon-sm"
       variant="ghost"
-      className="size-8 text-destructive"
+      className="[&_svg]:text-destructive"
       aria-label={`Delete ${product.name}`}
       disabled={pending}
       onClick={() =>
@@ -242,7 +243,7 @@ export function DeleteProductButton({ ws, supplierId, product }: { ws: string; s
         })
       }
     >
-      <Trash2 className="size-4" />
+      <Trash2 aria-hidden className="size-4" />
     </Button>
   );
 }

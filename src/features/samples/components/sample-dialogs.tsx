@@ -34,7 +34,7 @@ export function MarkSampleSentDialog({ ws, leadId, productInterest, suppliers, t
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        <Package className="size-4" /> Mark sample sent
+        <Package aria-hidden className="size-4" /> Mark sample sent
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -81,7 +81,7 @@ export function MarkSampleSentDialog({ ws, leadId, productInterest, suppliers, t
               Cancel
             </Button>
             <Button onClick={save} disabled={pending || !f.product.trim()}>
-              {pending && <Loader2 className="size-4 animate-spin" />} Save
+              {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -106,8 +106,8 @@ export function SampleDeliveryDialog({ ws, sample, today }: { ws: string; sample
 
   return (
     <>
-      <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(true)}>
-        <PackageCheck className="size-3.5" /> {sample.deliveredAt ? "Feedback" : "Delivered"}
+      <Button size="xs" variant="outline" onClick={() => setOpen(true)}>
+        <PackageCheck aria-hidden /> {sample.deliveredAt ? "Feedback" : "Delivered"}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -117,7 +117,7 @@ export function SampleDeliveryDialog({ ws, sample, today }: { ws: string; sample
           </DialogHeader>
           <div className="grid gap-3">
             <Field label="Delivered on" id="sd-date">
-              <Input id="sd-date" type="date" value={deliveredAt} onChange={(e) => setDeliveredAt(e.target.value)} className="w-44" />
+              <Input id="sd-date" type="date" value={deliveredAt} onChange={(e) => setDeliveredAt(e.target.value)} className="w-full sm:w-44" />
             </Field>
             <Field label="Feedback" id="sd-feedback">
               <Textarea id="sd-feedback" rows={4} value={feedback} onChange={(e) => setFeedback(e.target.value)} />
@@ -132,7 +132,7 @@ export function SampleDeliveryDialog({ ws, sample, today }: { ws: string; sample
               <span />
             )}
             <Button onClick={() => save(deliveredAt)} disabled={pending || !deliveredAt}>
-              {pending && <Loader2 className="size-4 animate-spin" />} Save
+              {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save
             </Button>
           </DialogFooter>
         </DialogContent>

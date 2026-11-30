@@ -25,14 +25,14 @@ export default async function QuotePage({ params }: Props) {
   return (
     <>
       <Link href={`/${ws}/quotes`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Quotes
+        <ArrowLeft aria-hidden className="size-4" /> Quotes
       </Link>
       <PageHeader
         title={`Quote ${quote.number}`}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <QuoteStatusPill status={quote.status} />
-            <Link href={`/${ws}/leads/${quote.lead.id}`} className="hover:underline">
+            <Link href={`/${ws}/leads/${quote.lead.id}`} className="text-gold hover:underline">
               {quote.lead.businessName}
             </Link>
             · created {formatDate(quote.createdAt, tz)}
@@ -49,16 +49,16 @@ export default async function QuotePage({ params }: Props) {
         }
       />
       {quote.orders.length > 0 && (
-        <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          Orders:
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card px-4 py-3">
+          <span className="type-label">Orders</span>
           {quote.orders.map((o) => (
-            <Link key={o.id} href={`/${ws}/orders/${o.id}`} className="inline-flex items-center gap-1.5 hover:underline">
-              {o.number} <OrderStatusPill status={o.status} />
+            <Link key={o.id} href={`/${ws}/orders/${o.id}`} className="inline-flex items-center gap-2 text-[13px] hover:underline">
+              <span className="font-medium tabular-nums text-gold">{o.number}</span> <OrderStatusPill status={o.status} />
             </Link>
           ))}
-        </p>
+        </div>
       )}
-      {quote.status !== "DRAFT" && <p className="mb-3 text-xs text-muted-foreground">Sent quotes can&apos;t be edited. Create a new quote to change it.</p>}
+      {quote.status !== "DRAFT" && <p className="mb-3 text-[13px] text-muted-foreground">Sent quotes can&apos;t be edited. Create a new quote to change it.</p>}
       <QuoteForm
         key={quote.updatedAt.toISOString()}
         ws={ws}

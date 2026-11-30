@@ -14,7 +14,7 @@ import { formatPkr, lineTotal, orderProfit, tierPricePkr } from "@/features/sale
 import type { ProductOption } from "@/features/suppliers/queries";
 import { Field } from "@/features/suppliers/components/supplier-forms";
 import { createOrder } from "@/features/orders/actions";
-import { cn } from "@/lib/utils";
+import { Fact } from "@/features/sales/components/ledger";
 
 type Row = { product: string; qty: string; unitPriceUsd: string; supplierProductId: string; supplierCostPkr: string };
 const blank: Row = { product: "", qty: "", unitPriceUsd: "", supplierProductId: "", supplierCostPkr: "" };
@@ -70,23 +70,25 @@ export function OrderForm({ ws, leadId, quote, initialItems, products, usdToPkr 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
-              <tr className="text-left text-xs text-muted-foreground">
-                <th className="pb-2 font-medium">Product</th>
-                <th className="w-56 pb-2 font-medium">Supplier product</th>
-                <th className="w-20 pb-2 font-medium">Qty</th>
-                <th className="w-28 pb-2 font-medium">Price (USD/pc)</th>
-                <th className="w-32 pb-2 font-medium">Cost (PKR/pc)</th>
-                <th className="w-24 pb-2 text-right font-medium">Total</th>
-                <th className="w-10" />
+              <tr className="border-b border-border text-left">
+                <th className="type-label pr-2 pb-2">Product</th>
+                <th className="type-label w-56 pr-2 pb-2">Supplier product</th>
+                <th className="type-label w-20 pr-2 pb-2 text-right">Qty</th>
+                <th className="type-label w-28 pr-2 pb-2 text-right">Price (USD/pc)</th>
+                <th className="type-label w-32 pr-2 pb-2 text-right">Cost (PKR/pc)</th>
+                <th className="type-label w-24 pb-2 text-right">Total</th>
+                <th className="w-10">
+                  <span className="sr-only">Remove</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i}>
-                  <td className="py-1.5 pr-2">
+                <tr key={i} className="border-b border-border last:border-b-0">
+                  <td className="py-2 pr-2">
                     <Input value={r.product} onChange={(e) => setRow(i, { product: e.target.value })} aria-label="Product" />
                   </td>
-                  <td className="py-1.5 pr-2">
+                  <td className="py-2 pr-2">
                     <Select value={r.supplierProductId || "none"} onValueChange={(v) => pickProduct(i, v === "none" ? "" : v)}>
                       <SelectTrigger className="w-full" aria-label="Supplier product">
                         <SelectValue />
@@ -101,19 +103,19 @@ export function OrderForm({ ws, leadId, quote, initialItems, products, usdToPkr 
                       </SelectContent>
                     </Select>
                   </td>
-                  <td className="py-1.5 pr-2">
-                    <Input inputMode="numeric" value={r.qty} onChange={(e) => setRow(i, { qty: e.target.value })} aria-label="Quantity" />
+                  <td className="py-2 pr-2">
+                    <Input inputMode="numeric" value={r.qty} onChange={(e) => setRow(i, { qty: e.target.value })} aria-label="Quantity" className="text-right tabular-nums" />
                   </td>
-                  <td className="py-1.5 pr-2">
-                    <Input inputMode="decimal" value={r.unitPriceUsd} onChange={(e) => setRow(i, { unitPriceUsd: e.target.value })} aria-label="Price USD" />
+                  <td className="py-2 pr-2">
+                    <Input inputMode="decimal" value={r.unitPriceUsd} onChange={(e) => setRow(i, { unitPriceUsd: e.target.value })} aria-label="Price USD" className="text-right tabular-nums" />
                   </td>
-                  <td className="py-1.5 pr-2">
-                    <Input inputMode="decimal" value={r.supplierCostPkr} onChange={(e) => setRow(i, { supplierCostPkr: e.target.value })} aria-label="Supplier cost PKR" />
+                  <td className="py-2 pr-2">
+                    <Input inputMode="decimal" value={r.supplierCostPkr} onChange={(e) => setRow(i, { supplierCostPkr: e.target.value })} aria-label="Supplier cost PKR" className="text-right tabular-nums" />
                   </td>
-                  <td className="py-1.5 text-right tabular-nums">{formatUsd(lineTotal(items[i]!))}</td>
-                  <td className="py-1.5 text-right">
-                    <Button size="icon" variant="ghost" className="size-8" aria-label="Remove item" disabled={rows.length === 1} onClick={() => setRows(rows.filter((_, j) => j !== i))}>
-                      <Trash2 className="size-4" />
+                  <td className="py-2 text-right tabular-nums">{formatUsd(lineTotal(items[i]!))}</td>
+                  <td className="py-2 pl-1 text-right">
+                    <Button size="icon-sm" variant="ghost" aria-label="Remove item" disabled={rows.length === 1} onClick={() => setRows(rows.filter((_, j) => j !== i))}>
+                      <Trash2 aria-hidden className="size-4" />
                     </Button>
                   </td>
                 </tr>
@@ -123,23 +125,23 @@ export function OrderForm({ ws, leadId, quote, initialItems, products, usdToPkr 
         </div>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Button size="sm" variant="outline" onClick={() => setRows([...rows, { ...blank }])}>
-            <Plus className="size-4" /> Add item
+            <Plus aria-hidden className="size-4" /> Add item
           </Button>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
-            <dt className="text-muted-foreground">Total</dt>
-            <dd className="text-right font-semibold tabular-nums">{formatUsd(totals.revenue)}</dd>
-            <dt className="text-muted-foreground">Supplier cost</dt>
-            <dd className="text-right tabular-nums">
-              {formatPkr(totals.costPkr)} · {formatUsd(totals.costUsd)}
-            </dd>
-            <dt className="text-muted-foreground">Profit</dt>
-            <dd className={cn("text-right font-medium tabular-nums", totals.profit < 0 && "text-destructive")}>{formatUsd(totals.profit)}</dd>
-            <dt className="text-muted-foreground">Margin</dt>
-            <dd className="text-right tabular-nums">{totals.marginPct !== null ? `${totals.marginPct}%` : "—"}</dd>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+            <Fact label="Total" tone="key">
+              {formatUsd(totals.revenue)}
+            </Fact>
+            <Fact label="Supplier cost">
+              {formatPkr(totals.costPkr)} <span className="text-muted-foreground">· {formatUsd(totals.costUsd)}</span>
+            </Fact>
+            <Fact label="Profit" tone={totals.profit < 0 ? "bad" : undefined}>
+              {formatUsd(totals.profit)}
+            </Fact>
+            <Fact label="Margin">{totals.marginPct !== null ? `${totals.marginPct}%` : "—"}</Fact>
           </dl>
         </div>
-        <p className="text-xs text-muted-foreground">Rate 1 USD = Rs {usdToPkr}, saved on the order so its profit doesn&apos;t change later.</p>
-        <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
+        <p className="text-[13px] text-muted-foreground">Rate 1 USD = Rs {usdToPkr}, saved on the order so its profit doesn&apos;t change later.</p>
+        <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-[12rem_1fr]">
           <Field label="Due date" id="o-due">
             <Input id="o-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
@@ -149,7 +151,7 @@ export function OrderForm({ ws, leadId, quote, initialItems, products, usdToPkr 
         </div>
         <div className="flex justify-end">
           <Button onClick={save} disabled={pending}>
-            {pending && <Loader2 className="size-4 animate-spin" />} Create order
+            {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Create order
           </Button>
         </div>
       </CardContent>

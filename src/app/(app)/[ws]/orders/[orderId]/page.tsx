@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, formatUsd } from "@/lib/format";
 import { toDateInputValue } from "@/lib/dates";
@@ -13,6 +12,7 @@ import { formatPkr, lineTotal, round2 } from "@/features/sales/money";
 import { OrderStatusPill } from "@/features/sales/components/status-pills";
 import { getOrder } from "@/features/orders/queries";
 import { OrderEditor } from "@/features/orders/components/order-editor";
+import { Fact } from "@/features/sales/components/ledger";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -27,14 +27,14 @@ export default async function OrderPage({ params }: Props) {
   return (
     <>
       <Link href={`/${ws}/orders`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Orders
+        <ArrowLeft aria-hidden className="size-4" /> Orders
       </Link>
       <PageHeader
         title={`Order ${o.number}`}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <OrderStatusPill status={o.status} />
-            <Link href={`/${ws}/leads/${o.lead.id}`} className="hover:underline">
+            <Link href={`/${ws}/leads/${o.lead.id}`} className="text-gold hover:underline">
               {o.lead.businessName}
             </Link>
             {o.quote && (
@@ -52,16 +52,33 @@ export default async function OrderPage({ params }: Props) {
         }
       />
 
-      <div className="mb-4 overflow-x-auto rounded-lg border bg-card">
+      <dl className="mb-6 grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border bg-card p-4 sm:grid-cols-3 lg:grid-cols-5">
+        <Fact label="Total" tone="key">
+          {formatUsd(o.totalUsd)}
+        </Fact>
+        <Fact label="Supplier cost">
+          {formatPkr(o.profit.costPkr)} <span className="text-muted-foreground">· {formatUsd(o.profit.costUsd)}</span>
+        </Fact>
+        <Fact label="Profit" tone={o.profit.profit < 0 ? "bad" : undefined}>
+          {formatUsd(o.profit.profit)}
+        </Fact>
+        <Fact label="Margin">{o.profit.marginPct !== null ? `${o.profit.marginPct}%` : "—"}</Fact>
+        <Fact label="Rate (frozen)" tone="muted">
+          1 USD = Rs {o.usdToPkrRate}
+        </Fact>
+      </dl>
+
+      <h2 className="type-section-title mb-3">Items</h2>
+      <div className="mb-6 overflow-hidden rounded-lg border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-xs">Product</TableHead>
-              <TableHead className="text-right text-xs">Qty</TableHead>
-              <TableHead className="text-right text-xs">Price / pc</TableHead>
-              <TableHead className="text-right text-xs">Total</TableHead>
-              <TableHead className="text-right text-xs">Supplier cost / pc</TableHead>
-              <TableHead className="text-right text-xs">Line profit</TableHead>
+              <TableHead>Product</TableHead>
+              <TableHead className="text-right">Qty</TableHead>
+              <TableHead className="text-right">Price / pc</TableHead>
+              <TableHead className="text-right">Total</TableHead>
+              <TableHead className="text-right">Supplier cost / pc</TableHead>
+              <TableHead className="text-right">Line profit</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -70,26 +87,17 @@ export default async function OrderPage({ params }: Props) {
               return (
                 <TableRow key={idx}>
                   <TableCell className="font-medium">{i.product}</TableCell>
-                  <TableCell className="text-right tabular-nums">{i.qty}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatUsd(i.unitPriceUsd)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatUsd(lineTotal(i))}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatPkr(i.supplierCostPkr)}</TableCell>
-                  <TableCell className={cn("text-right tabular-nums", profit < 0 && "text-destructive")}>{formatUsd(profit)}</TableCell>
+                  <TableCell className="text-right">{i.qty}</TableCell>
+                  <TableCell className="text-right">{formatUsd(i.unitPriceUsd)}</TableCell>
+                  <TableCell className="text-right">{formatUsd(lineTotal(i))}</TableCell>
+                  <TableCell className="text-right text-muted-foreground">{formatPkr(i.supplierCostPkr)}</TableCell>
+                  <TableCell className={cn("text-right", profit < 0 && "text-destructive")}>{formatUsd(profit)}</TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
       </div>
-      <Card className="mb-6">
-        <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
-          <Stat label="Total" value={formatUsd(o.totalUsd)} />
-          <Stat label="Supplier cost" value={`${formatPkr(o.profit.costPkr)} · ${formatUsd(o.profit.costUsd)}`} />
-          <Stat label="Profit" value={formatUsd(o.profit.profit)} bad={o.profit.profit < 0} />
-          <Stat label="Margin" value={o.profit.marginPct !== null ? `${o.profit.marginPct}%` : "—"} />
-          <Stat label="Rate (frozen)" value={`1 USD = Rs ${o.usdToPkrRate}`} />
-        </CardContent>
-      </Card>
 
       <OrderEditor
         key={o.updatedAt.toISOString()}
@@ -110,14 +118,5 @@ export default async function OrderPage({ params }: Props) {
         }}
       />
     </>
-  );
-}
-
-function Stat({ label, value, bad }: { label: string; value: string; bad?: boolean }) {
-  return (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("font-medium tabular-nums", bad && "text-destructive")}>{value}</p>
-    </div>
   );
 }
