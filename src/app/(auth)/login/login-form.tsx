@@ -13,8 +13,8 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={formAction} className="grid gap-4">
       <input type="hidden" name="next" value={next} />
-      <div className="grid gap-1.5">
-        <Label htmlFor="password">Password</Label>
+      <div className="grid gap-2">
+        <Label htmlFor="password" className="type-label">Password</Label>
         <Input
           id="password"
           name="password"
@@ -31,7 +31,7 @@ export function LoginForm({ next }: { next: string }) {
           </p>
         )}
       </div>
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
         Sign in
       </Button>

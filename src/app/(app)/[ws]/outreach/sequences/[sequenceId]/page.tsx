@@ -11,8 +11,9 @@ import { requireWorkspace } from "@/server/auth/guards";
 import { getSettings } from "@/server/settings";
 import { effectiveDailyLimit } from "@/lib/warmup";
 import { getSequenceDetail, type EnrollmentRow } from "@/features/sequences/queries";
-import { ENROLLMENT_STATUS_CLASS, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
+import { ENROLLMENT_STATUS_DOT, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
 import { EnrollmentControls } from "@/features/sequences/components/enrollment-controls";
+import { StatusDot } from "@/components/ui/status-dot";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sequence" };
@@ -130,9 +131,7 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
                   </div>
                 </TableCell>
                 <TableCell>
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", ENROLLMENT_STATUS_CLASS[e.status])}>
-                    {ENROLLMENT_STATUS_LABEL[e.status]}
-                  </span>
+                  <StatusDot dotClassName={ENROLLMENT_STATUS_DOT[e.status]}>{ENROLLMENT_STATUS_LABEL[e.status]}</StatusDot>
                   {e.stopReason && <div className="mt-1 max-w-56 text-xs text-muted-foreground">{e.stopReason}</div>}
                 </TableCell>
                 <TableCell className="text-sm whitespace-nowrap">

@@ -36,18 +36,18 @@ export function WorkspaceSwitcher({ workspaces, currentSlug }: Props) {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className={cn("h-9 max-w-[16rem] justify-between gap-2 px-2.5", pending && "opacity-70")}
+          className={cn("max-w-[16rem] justify-between gap-2 px-3", pending && "opacity-70")}
           aria-label="Switch workspace"
         >
           <span className="flex min-w-0 items-center gap-2">
-            {current ? <Dot color={current.color} /> : <Layers className="size-4 text-gold" />}
+            {current ? <Dot color={current.color} /> : <Layers className="size-4 text-muted-foreground" />}
             <span className="truncate text-sm font-medium">{current ? `@${current.handle}` : "All workspaces"}</span>
           </span>
-          <ChevronsUpDown className="size-4 shrink-0 opacity-60" />
+          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
-        <DropdownMenuLabel className="text-xs text-muted-foreground">Instagram pages</DropdownMenuLabel>
+        <DropdownMenuLabel className="type-label">Instagram pages</DropdownMenuLabel>
         {workspaces.map((w) => (
           <DropdownMenuItem key={w.slug} onSelect={() => select(w.slug)} className="gap-2">
             <Dot color={w.color} />
@@ -60,7 +60,7 @@ export function WorkspaceSwitcher({ workspaces, currentSlug }: Props) {
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => select(ALL_WORKSPACES)} className="gap-2">
-          <Layers className="size-4 text-gold" />
+          <Layers className="size-4 text-muted-foreground" />
           All workspaces
           {currentSlug === ALL_WORKSPACES && <Check className="ml-auto size-4" />}
         </DropdownMenuItem>

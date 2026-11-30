@@ -38,7 +38,7 @@ export function NotificationsMenu({ replies, total, unassigned, slug }: Props) {
         <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications${count ? `: ${count} new` : ""}`}>
           <Bell className="size-4" />
           {count > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums">
+            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground tabular-nums md:top-0.5 md:right-0.5">
               {count > 99 ? "99+" : count}
             </span>
           )}

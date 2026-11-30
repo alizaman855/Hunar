@@ -8,12 +8,13 @@ export const ENROLLMENT_STATUS_LABEL: Record<EnrollmentStatus, string> = {
   STOPPED_MANUAL: "Stopped",
 };
 
-export const ENROLLMENT_STATUS_CLASS: Record<EnrollmentStatus, string> = {
-  ACTIVE: "bg-tone-olive-soft text-tone-olive",
-  PAUSED: "bg-tone-ochre-soft text-tone-ochre",
-  COMPLETED: "bg-muted text-muted-foreground",
-  STOPPED_REPLIED: "bg-tone-ochre-soft text-tone-ochre",
-  STOPPED_MANUAL: "bg-muted text-muted-foreground",
+/** Dot color per enrollment status (ledger status tokens). Used with <StatusDot>. */
+export const ENROLLMENT_STATUS_DOT: Record<EnrollmentStatus, string> = {
+  ACTIVE: "bg-status-order",
+  PAUSED: "bg-status-not-contacted",
+  COMPLETED: "bg-status-sample-sent",
+  STOPPED_REPLIED: "bg-status-replied",
+  STOPPED_MANUAL: "bg-status-lost",
 };
 
 /** Day each step lands on when everything goes out on time (gaps are cumulative). */

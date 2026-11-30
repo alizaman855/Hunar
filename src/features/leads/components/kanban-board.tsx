@@ -30,7 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { changeLeadStatus } from "@/features/leads/actions";
-import { LEAD_STATUS_CLASS, LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL } from "@/features/leads/constants";
+import { LEAD_STATUS_DOT, LEAD_STATUS_LABEL, LEAD_STATUSES, LEAD_TYPE_LABEL } from "@/features/leads/constants";
 import { applyFilters, useLeadFilters } from "@/features/leads/filters";
 import type { LeadRow } from "@/features/leads/queries";
 import { LeadsToolbar } from "@/features/leads/components/leads-toolbar";
@@ -109,10 +109,10 @@ export function KanbanBoard({ ws, leads, tz, dueBefore }: Props) {
             type="button"
             onClick={() => columnRefs.current[s]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" })}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap",
-              LEAD_STATUS_CLASS[s],
+              "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-surface px-3 text-xs font-medium whitespace-nowrap",
             )}
           >
+            <span aria-hidden className={cn("size-2 rounded-full", LEAD_STATUS_DOT[s])} />
             {LEAD_STATUS_LABEL[s]}
             <span className="tabular-nums opacity-70">{byStatus[s].length}</span>
           </button>

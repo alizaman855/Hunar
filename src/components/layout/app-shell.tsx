@@ -21,19 +21,19 @@ export function AppShell({ ctx, notifications, children }: { ctx: WorkspaceConte
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-sidebar md:flex">
-        <div className="flex h-14 items-center border-b px-4">
-          <Link href={`/${ctx.slug}/dashboard`} aria-label="Dashboard">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
+        <div className="px-4 pt-5 pb-5">
+          <Link href={`/${ctx.slug}/dashboard`} aria-label="Dashboard" className="inline-block rounded-sm">
             <Logo />
           </Link>
         </div>
-        <div className="flex-1 overflow-y-auto p-3">
+        <div className="flex-1 overflow-y-auto pb-6">
           <SidebarNav slug={ctx.slug} isAllView={isAllView} />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-3 md:px-6">
           <MobileNav slug={ctx.slug} isAllView={isAllView} />
           <WorkspaceSwitcher workspaces={switcherWorkspaces} currentSlug={ctx.slug} />
           <div className="ml-auto flex items-center gap-1">
@@ -42,7 +42,9 @@ export function AppShell({ ctx, notifications, children }: { ctx: WorkspaceConte
             <UserMenu />
           </div>
         </header>
-        <main className="flex-1 px-4 py-6 md:px-6">{children}</main>
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
+          <div className="mx-auto w-full max-w-[1280px]">{children}</div>
+        </main>
       </div>
     </div>
   );

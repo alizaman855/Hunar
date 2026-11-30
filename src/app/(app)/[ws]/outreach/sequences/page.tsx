@@ -5,8 +5,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireWorkspace } from "@/server/auth/guards";
 import { listSequences } from "@/features/sequences/queries";
-import { ENROLLMENT_STATUS_CLASS, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
-import { cn } from "@/lib/utils";
+import { ENROLLMENT_STATUS_DOT, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
+import { StatusDot } from "@/components/ui/status-dot";
 
 export const metadata: Metadata = { title: "Sequences" };
 
@@ -53,9 +53,9 @@ export default async function SequencesPage({ params }: Props) {
                 <div className="flex flex-wrap gap-1.5">
                   {(Object.keys(ENROLLMENT_STATUS_LABEL) as (keyof typeof ENROLLMENT_STATUS_LABEL)[]).map((st) =>
                     s.counts[st] ? (
-                      <span key={st} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", ENROLLMENT_STATUS_CLASS[st])}>
-                        {ENROLLMENT_STATUS_LABEL[st]} {s.counts[st]}
-                      </span>
+                      <StatusDot key={st} dotClassName={ENROLLMENT_STATUS_DOT[st]} className="text-xs">
+                        {ENROLLMENT_STATUS_LABEL[st]} <span className="text-muted-foreground tabular-nums">{s.counts[st]}</span>
+                      </StatusDot>
                     ) : null,
                   )}
                   {Object.keys(s.counts).length === 0 && <span className="text-xs text-muted-foreground">No leads enrolled yet</span>}

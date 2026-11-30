@@ -1,24 +1,29 @@
 import type { OrderStatus, QuoteStatus } from "@prisma/client";
+import { StatusDot } from "@/components/ui/status-dot";
 import { ORDER_STATUS_LABEL, QUOTE_STATUS_LABEL } from "@/features/sales/schemas";
-import { cn } from "@/lib/utils";
 
-const pill = "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap";
-
-const QUOTE_CLASS: Record<QuoteStatus, string> = {
-  DRAFT: "bg-muted text-muted-foreground",
-  SENT: "bg-tone-ink-soft text-tone-ink",
-  ACCEPTED: "bg-tone-olive-soft text-tone-olive",
-  REJECTED: "bg-tone-oxblood-soft text-tone-oxblood",
+// Quote and order states reuse the lead pipeline's status hues (dot + label).
+const QUOTE_DOT: Record<QuoteStatus, string> = {
+  DRAFT: "bg-status-not-contacted",
+  SENT: "bg-status-messaged",
+  ACCEPTED: "bg-status-order",
+  REJECTED: "bg-status-lost",
 };
 
-const ORDER_CLASS: Record<OrderStatus, string> = {
-  CONFIRMED: "bg-tone-ink-soft text-tone-ink",
-  IN_PRODUCTION: "bg-tone-tan-soft text-tone-tan",
-  QC: "bg-tone-ochre-soft text-tone-ochre",
-  SHIPPED: "bg-tone-saddle-soft text-tone-saddle",
-  DELIVERED: "bg-tone-olive-soft text-tone-olive",
-  CANCELLED: "bg-muted text-muted-foreground line-through",
+const ORDER_DOT: Record<OrderStatus, string> = {
+  CONFIRMED: "bg-status-messaged",
+  IN_PRODUCTION: "bg-status-quoted",
+  QC: "bg-status-replied",
+  SHIPPED: "bg-status-sample-sent",
+  DELIVERED: "bg-status-order",
+  CANCELLED: "bg-status-lost",
 };
 
-export const QuoteStatusPill = ({ status }: { status: QuoteStatus }) => <span className={cn(pill, QUOTE_CLASS[status])}>{QUOTE_STATUS_LABEL[status]}</span>;
-export const OrderStatusPill = ({ status }: { status: OrderStatus }) => <span className={cn(pill, ORDER_CLASS[status])}>{ORDER_STATUS_LABEL[status]}</span>;
+export const QuoteStatusPill = ({ status }: { status: QuoteStatus }) => (
+  <StatusDot dotClassName={QUOTE_DOT[status]}>{QUOTE_STATUS_LABEL[status]}</StatusDot>
+);
+export const OrderStatusPill = ({ status }: { status: OrderStatus }) => (
+  <StatusDot dotClassName={ORDER_DOT[status]} className={status === "CANCELLED" ? "text-muted-foreground" : undefined}>
+    {ORDER_STATUS_LABEL[status]}
+  </StatusDot>
+);

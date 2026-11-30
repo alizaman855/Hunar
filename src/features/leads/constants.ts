@@ -26,14 +26,15 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
 };
 
 /** Tailwind classes for status pills (readable in light and dark). */
-export const LEAD_STATUS_CLASS: Record<LeadStatus, string> = {
-  NOT_CONTACTED: "bg-muted text-muted-foreground",
-  MESSAGED: "bg-tone-ink-soft text-tone-ink",
-  REPLIED: "bg-tone-ochre-soft text-tone-ochre",
-  QUOTED: "bg-tone-tan-soft text-tone-tan",
-  SAMPLE_SENT: "bg-tone-saddle-soft text-tone-saddle",
-  ORDER: "bg-tone-olive-soft text-tone-olive",
-  LOST: "bg-tone-oxblood-soft text-tone-oxblood",
+/** Dot color per status (ledger status tokens). Used with <StatusDot>. */
+export const LEAD_STATUS_DOT: Record<LeadStatus, string> = {
+  NOT_CONTACTED: "bg-status-not-contacted",
+  MESSAGED: "bg-status-messaged",
+  REPLIED: "bg-status-replied",
+  QUOTED: "bg-status-quoted",
+  SAMPLE_SENT: "bg-status-sample-sent",
+  ORDER: "bg-status-order",
+  LOST: "bg-status-lost",
 };
 
 export const LEAD_TYPES = [
