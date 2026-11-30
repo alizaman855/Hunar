@@ -16,12 +16,17 @@ npm install                 # once (also generates the Prisma client)
 cp .env.example .env        # once, then fill it in (see below)
 npm run db:deploy           # applies database migrations (safe to re-run)
 npm run db:seed             # workspaces, starter templates, default sequence (never overwrites edits)
-npm run start:all           # the app + the background worker → http://localhost:3000
+npm run start:prod          # builds, then runs the app + the background worker → http://localhost:3000
 ```
 
-`start:all` runs two things side by side: the web app and a small worker that every few minutes sends
+`start:prod` runs two things side by side: the web app and a small worker that every few minutes sends
 queued emails (2 min), checks Gmail for replies (5 min) and moves sequences forward (15 min). Keep it
 running while you work; if it's off, nothing is lost: jobs catch up one step at a time when it's back.
+
+Use `start:prod` for everyday work: it is several times faster. `npm run start:all` does the same in
+development mode (recompiles on every code change, much slower pages); use it only while changing code.
+The database is in Neon's US-East region, so every query costs ~250 ms from here; that, not the
+app, sets the floor (about 1-3 s per page in production mode).
 
 Other commands: `npm run dev` (app only) · `npm run start:all:dry` (worker in dry-run) ·
 `npm run password:reset` · `npm test` · `npm run test:integration` · `npm run typecheck` · `npm run lint` ·

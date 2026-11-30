@@ -21,6 +21,7 @@
     "worker:dry": "dotenv -e .env -- node scripts/worker.mjs --dry-run",
     "start:all": "concurrently -k -n web,worker -c yellow,cyan \"npm:dev\" \"npm:worker\"",
     "start:all:dry": "concurrently -k -n web,worker -c yellow,cyan \"npm:dev\" \"npm:worker:dry\"",
+    "start:prod": "npm run build && concurrently -k -n web,worker -c yellow,cyan \"npm:start\" \"npm:worker\"",
     "password:reset": "dotenv -e .env -- tsx scripts/reset-password.ts"
   },
   "dependencies": {

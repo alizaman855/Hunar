@@ -39,8 +39,9 @@ export type WorkspaceContext = {
 
 /** Resolves the `[ws]` URL segment. Unknown slugs 404; "all" yields workspace = null. */
 export const getWorkspaceContext = cache(async (slug: string): Promise<WorkspaceContext> => {
-  const user = await requireUser();
-  const workspaces = await listWorkspaces();
+  // In parallel to save a database round trip; if the session is invalid,
+  // requireUser redirects and the workspace list is never used.
+  const [user, workspaces] = await Promise.all([requireUser(), listWorkspaces()]);
 
   if (slug === ALL_WORKSPACES) return { user, workspaces, workspace: null, slug };
 
