@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, Mail, MessageCircle, Users } from "lucide-react";
 import type { EnrollmentStatus } from "@prisma/client";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -14,6 +15,7 @@ import { getSequenceDetail, type EnrollmentRow } from "@/features/sequences/quer
 import { ENROLLMENT_STATUS_DOT, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
 import { EnrollmentControls } from "@/features/sequences/components/enrollment-controls";
 import { StatusDot } from "@/components/ui/status-dot";
+import { EmptyState } from "@/features/email/components/empty-state";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sequence" };
@@ -48,7 +50,7 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
   return (
     <>
       <Link href={`/${ws}/outreach/sequences`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Sequences
+        <ArrowLeft className="size-4" aria-hidden /> Sequences
       </Link>
       <PageHeader title={sequence.name} description={sequence.description ?? undefined} />
 
@@ -59,9 +61,13 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
         <CardContent>
           <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {sequence.steps.map((s, i) => (
-              <li key={s.id} className="rounded-md border p-3 text-sm">
-                <div className="flex items-center gap-1.5 font-medium">
-                  {s.channel === "EMAIL" ? <Mail className="size-3.5 text-gold" /> : <MessageCircle className="size-3.5 text-gold" />}
+              <li key={s.id} className="rounded-md border border-border bg-background p-3 text-sm">
+                <div className="flex items-center gap-2 font-medium">
+                  {s.channel === "EMAIL" ? (
+                    <Mail className="size-4 text-muted-foreground" aria-hidden />
+                  ) : (
+                    <MessageCircle className="size-4 text-muted-foreground" aria-hidden />
+                  )}
                   Step {i + 1} · Day {days[i]}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
@@ -87,7 +93,7 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
         </CardContent>
       </Card>
 
-      <div role="tablist" className="mb-3 inline-flex rounded-md bg-muted p-0.5">
+      <div role="tablist" className="mb-3 inline-flex max-w-full flex-wrap rounded-md border border-border bg-muted p-0.5">
         {FILTERS.map((f) => {
           const n = f.statuses ? enrollments.filter((e) => f.statuses!.includes(e.status)).length : enrollments.length;
           return (
@@ -97,64 +103,74 @@ export default async function SequenceDetailPage({ params, searchParams }: Props
               aria-selected={f.key === filter.key}
               href={`/${ws}/outreach/sequences/${sequenceId}?status=${f.key}`}
               className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-sm",
-                f.key === filter.key ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground",
+                "inline-flex h-10 items-center gap-1.5 rounded-sm border px-3 text-[13px] transition-colors md:h-8 md:px-2.5",
+                f.key === filter.key
+                  ? "border-border bg-surface font-medium text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              {f.label} <span className="text-xs tabular-nums opacity-70">{n}</span>
+              {f.label} <span className="text-xs text-muted-foreground tabular-nums">{n}</span>
             </Link>
           );
         })}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-xs">Lead</TableHead>
-              <TableHead className="text-xs">Status</TableHead>
-              <TableHead className="text-xs">Step</TableHead>
-              <TableHead className="text-xs">Next send</TableHead>
-              <TableHead className="text-xs">Last sent</TableHead>
-              <TableHead className="text-xs" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((e) => (
-              <TableRow key={e.id}>
-                <TableCell>
-                  <Link href={`/${ws}/leads/${e.lead.id}`} className="font-medium hover:text-gold hover:underline">
-                    {e.lead.businessName}
-                  </Link>
-                  <div className="text-xs text-muted-foreground">
-                    {e.lead.email ?? "no email"} · {recipientTimezone(e.lead)}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <StatusDot dotClassName={ENROLLMENT_STATUS_DOT[e.status]}>{ENROLLMENT_STATUS_LABEL[e.status]}</StatusDot>
-                  {e.stopReason && <div className="mt-1 max-w-56 text-xs text-muted-foreground">{e.stopReason}</div>}
-                </TableCell>
-                <TableCell className="text-sm whitespace-nowrap">
-                  {e.status === "COMPLETED" ? `${sequence.steps.length} of ${sequence.steps.length}` : `${Math.min(e.currentStep + 1, sequence.steps.length)} of ${sequence.steps.length}`}
-                  <div className="text-xs text-muted-foreground">{e.sentCount} sent</div>
-                </TableCell>
-                <TableCell className="text-sm whitespace-nowrap">{nextLabel(e, tz)}</TableCell>
-                <TableCell className="text-sm whitespace-nowrap text-muted-foreground">{e.lastStepAt ? formatDate(e.lastStepAt, tz) : "—"}</TableCell>
-                <TableCell>
-                  <EnrollmentControls ws={ws} id={e.id} status={e.status} />
-                </TableCell>
-              </TableRow>
-            ))}
-            {rows.length === 0 && (
+      {rows.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No leads here"
+          description="Enroll from a lead page, or select leads in the leads table and choose Enroll."
+          action={
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/${ws}/leads`}>Go to leads</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="overflow-hidden rounded-lg border bg-card">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
-                  No leads here. Enroll from a lead page or select leads in the table → Enroll.
-                </TableCell>
+                <TableHead>Lead</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Step</TableHead>
+                <TableHead>Next send</TableHead>
+                <TableHead>Last sent</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {rows.map((e) => (
+                <TableRow key={e.id}>
+                  <TableCell>
+                    <Link href={`/${ws}/leads/${e.lead.id}`} className="font-medium hover:text-gold hover:underline">
+                      {e.lead.businessName}
+                    </Link>
+                    <div className="text-xs text-muted-foreground">
+                      {e.lead.email ?? "no email"} · {recipientTimezone(e.lead)}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <StatusDot dotClassName={ENROLLMENT_STATUS_DOT[e.status]}>{ENROLLMENT_STATUS_LABEL[e.status]}</StatusDot>
+                    {e.stopReason && <div className="mt-1 max-w-56 text-xs whitespace-normal text-muted-foreground">{e.stopReason}</div>}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {e.status === "COMPLETED" ? `${sequence.steps.length} of ${sequence.steps.length}` : `${Math.min(e.currentStep + 1, sequence.steps.length)} of ${sequence.steps.length}`}
+                    <div className="text-xs text-muted-foreground">{e.sentCount} sent</div>
+                  </TableCell>
+                  <TableCell className="tabular-nums">{nextLabel(e, tz)}</TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">{e.lastStepAt ? formatDate(e.lastStepAt, tz) : "—"}</TableCell>
+                  <TableCell>
+                    <EnrollmentControls ws={ws} id={e.id} status={e.status} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
     </>
   );
 }

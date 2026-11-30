@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { getWorkspaceContext } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import { getSettings } from "@/server/settings";
@@ -36,9 +37,9 @@ export default async function UnassignedPage({ params, searchParams }: Props) {
           </>
         }
         actions={
-          <Link href={`/${ws}/outreach/unassigned${showDismissed ? "" : "?dismissed=1"}`} className="text-sm text-muted-foreground hover:text-foreground">
-            {showDismissed ? "Hide dismissed" : "Show dismissed"}
-          </Link>
+          <Button asChild size="sm" variant="ghost">
+            <Link href={`/${ws}/outreach/unassigned${showDismissed ? "" : "?dismissed=1"}`}>{showDismissed ? "Hide dismissed" : "Show dismissed"}</Link>
+          </Button>
         }
       />
       <UnassignedInbox

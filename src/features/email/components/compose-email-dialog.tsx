@@ -154,7 +154,10 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
               Edit
             </TabsTrigger>
             <TabsTrigger value="preview" className="flex-1">
-              Preview{rendered.blockers.length + rendered.warnings.length > 0 ? " ⚠" : ""}
+              Preview
+              {rendered.blockers.length + rendered.warnings.length > 0 && (
+                <span role="img" aria-label="Has warnings" className="size-2 rounded-full bg-status-replied" />
+              )}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="edit">{editor()}</TabsContent>
@@ -165,7 +168,7 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
           {preview()}
         </div>
 
-        <DialogFooter className="items-center gap-2 sm:justify-between">
+        <DialogFooter className="gap-2 sm:items-center sm:justify-between">
           {counter}
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={sendTest} disabled={testing || !ctx.configured}>
@@ -217,8 +220,8 @@ export function ComposeEmailDialog({ ws, leadId, businessName, ctx, draft, onClo
           />
           <p className="text-xs text-muted-foreground">Edits here apply to this email only, not the template.</p>
           {draft?.quote && (
-            <p className="inline-flex w-fit items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-1 text-xs">
-              <Paperclip className="size-3.5" /> {draft.quote.number}.pdf attached
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-sm border px-2 py-1 text-xs text-muted-foreground">
+              <Paperclip className="size-3.5" aria-hidden /> {draft.quote.number}.pdf attached
             </p>
           )}
         </div>

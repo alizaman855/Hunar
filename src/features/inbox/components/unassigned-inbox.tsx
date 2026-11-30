@@ -2,10 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { EyeOff, Link2, Loader2, UserPlus } from "lucide-react";
+import { EyeOff, Inbox, Link2, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -15,6 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { createLeadFromInbound, dismissInbound, linkInboundToLead } from "@/features/inbox/actions";
 import type { LinkableLead, UnassignedRow } from "@/features/inbox/queries";
+import { EmptyState } from "@/features/email/components/empty-state";
 
 type Props = {
   rows: UnassignedRow[];
@@ -56,23 +56,23 @@ export function UnassignedInbox({ rows, leads, workspaces, defaultWorkspaceId, t
 
   if (!rows.length) {
     return (
-      <Card>
-        <CardContent className="py-12 text-center text-sm text-muted-foreground">
-          Nothing unassigned. Replies that can&apos;t be matched to a lead (by thread or sender address) land here.
-        </CardContent>
-      </Card>
+      <EmptyState
+        icon={Inbox}
+        title="Nothing unassigned"
+        description="Replies that can't be matched to a lead (by thread or sender address) land here."
+      />
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
-      {rows.map((r) => (
-        <Card key={r.id} className={cn(r.readAt && "opacity-60")}>
-          <CardContent className="flex flex-col gap-2">
+      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+        {rows.map((r) => (
+          <li key={r.id} className={cn("flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-raised", r.readAt && "opacity-60")}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setExpanded(expanded === r.id ? null : r.id)}>
                 <div className="truncate text-sm font-medium">{r.subject}</div>
-                <div className="truncate text-xs text-muted-foreground">
+                <div className="truncate text-xs text-muted-foreground tabular-nums">
                   {r.fromName ? `${r.fromName} · ` : ""}
                   {r.fromEmail} · {formatDateTime(r.receivedAt, tz)}
                 </div>
@@ -112,15 +112,15 @@ export function UnassignedInbox({ rows, leads, workspaces, defaultWorkspaceId, t
             </div>
             <pre
               className={cn(
-                "overflow-hidden rounded-md bg-muted/40 p-3 font-sans text-sm whitespace-pre-wrap",
+                "overflow-hidden rounded-md border border-border bg-background p-3 font-sans text-sm break-words whitespace-pre-wrap",
                 expanded === r.id ? "max-h-[60vh] overflow-y-auto" : "max-h-16",
               )}
             >
               {r.bodyText || "(no text)"}
             </pre>
-          </CardContent>
-        </Card>
-      ))}
+          </li>
+        ))}
+      </ul>
 
       <Dialog open={linking !== null} onOpenChange={(o) => !o && setLinking(null)}>
         <DialogContent className="p-0 sm:max-w-lg">

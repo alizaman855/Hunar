@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowRight, Mail, MessageCircle, Repeat } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireWorkspace } from "@/server/auth/guards";
 import { listSequences } from "@/features/sequences/queries";
 import { ENROLLMENT_STATUS_DOT, ENROLLMENT_STATUS_LABEL, stepDays } from "@/features/sequences/constants";
 import { StatusDot } from "@/components/ui/status-dot";
+import { EmptyState } from "@/features/email/components/empty-state";
 
 export const metadata: Metadata = { title: "Sequences" };
 
@@ -29,28 +30,36 @@ export default async function SequencesPage({ params }: Props) {
           return (
             <Card key={s.id}>
               <CardHeader>
-                <CardTitle className="flex items-center justify-between gap-2">
+                <CardTitle className="flex min-w-0 items-center justify-between gap-2">
                   <Link href={`/${ws}/outreach/sequences/${s.id}`} className="hover:text-gold hover:underline">
                     {s.name}
                   </Link>
-                  {!s.active && <span className="text-xs font-normal text-muted-foreground">Off</span>}
+                  {!s.active && (
+                    <StatusDot dotClassName="bg-status-not-contacted" className="font-sans text-xs font-normal text-muted-foreground">
+                      Off
+                    </StatusDot>
+                  )}
                 </CardTitle>
                 {s.description && <CardDescription>{s.description}</CardDescription>}
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
-                <ol className="flex flex-wrap items-center gap-1.5 text-xs">
+                <ol className="flex flex-wrap items-center gap-2 text-xs">
                   {s.steps.map((step, i) => (
-                    <li key={step.id} className="flex items-center gap-1.5">
-                      {i > 0 && <ArrowRight className="size-3 text-muted-foreground" />}
-                      <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1">
-                        {step.channel === "EMAIL" ? <Mail className="size-3 text-gold" /> : <MessageCircle className="size-3 text-gold" />}
+                    <li key={step.id} className="flex items-center gap-2">
+                      {i > 0 && <ArrowRight className="size-3.5 text-subtle" aria-hidden />}
+                      <span className="inline-flex items-center gap-1.5 rounded-sm border border-border px-2 py-1 tabular-nums">
+                        {step.channel === "EMAIL" ? (
+                          <Mail className="size-3.5 text-muted-foreground" aria-hidden />
+                        ) : (
+                          <MessageCircle className="size-3.5 text-muted-foreground" aria-hidden />
+                        )}
                         Day {days[i]}
                         <span className="text-muted-foreground">· {step.template?.name ?? (step.channel === "DM_TASK" ? "DM" : "no template")}</span>
                       </span>
                     </li>
                   ))}
                 </ol>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
                   {(Object.keys(ENROLLMENT_STATUS_LABEL) as (keyof typeof ENROLLMENT_STATUS_LABEL)[]).map((st) =>
                     s.counts[st] ? (
                       <StatusDot key={st} dotClassName={ENROLLMENT_STATUS_DOT[st]} className="text-xs">
@@ -64,7 +73,18 @@ export default async function SequencesPage({ params }: Props) {
             </Card>
           );
         })}
-        {sequences.length === 0 && <p className="text-sm text-muted-foreground">No sequences in this workspace yet. Run <code>npm run db:seed</code> to add the default 4-step sequence.</p>}
+        {sequences.length === 0 && (
+          <EmptyState
+            icon={Repeat}
+            title="No sequences yet"
+            description={
+              <>
+                Run <code className="font-mono text-xs">npm run db:seed</code> to add the default 4-step sequence.
+              </>
+            }
+            className="lg:col-span-2"
+          />
+        )}
       </div>
     </>
   );

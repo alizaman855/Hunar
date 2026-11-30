@@ -29,9 +29,9 @@ export function VariableChips({ onInsert }: { onInsert: (token: string) => void 
         <Button
           key={v}
           type="button"
-          variant="secondary"
-          size="sm"
-          className="h-6 px-2 font-mono text-[11px]"
+          variant="outline"
+          size="xs"
+          className="rounded-sm bg-transparent font-mono text-xs font-normal text-muted-foreground hover:text-foreground"
           // Keep the textarea's selection: don't steal focus on mousedown.
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onInsert(`{{${v}}}`)}

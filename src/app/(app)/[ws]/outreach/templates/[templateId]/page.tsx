@@ -19,7 +19,7 @@ export default async function EditTemplatePage({ params }: Props) {
   return (
     <>
       <Link href={`/${ws}/outreach/templates`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Templates
+        <ArrowLeft className="size-4" aria-hidden /> Templates
       </Link>
       <PageHeader title={template.name} description={`@${workspace.handle} · sent as “${workspace.fromName}”`} />
       <TemplateEditor

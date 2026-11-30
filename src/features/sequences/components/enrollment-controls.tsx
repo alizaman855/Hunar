@@ -21,21 +21,21 @@ export function EnrollmentControls({ ws, id, status }: { ws: string; id: string;
 
   if (status !== "ACTIVE" && status !== "PAUSED") return null;
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center justify-end gap-1">
       {pending && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
       {status === "ACTIVE" ? (
-        <Button size="sm" variant="outline" className="h-7" disabled={pending} onClick={() => act(() => pauseEnrollment(ws, id), "Paused")}>
+        <Button size="xs" variant="outline" disabled={pending} onClick={() => act(() => pauseEnrollment(ws, id), "Paused")}>
           <Pause className="size-3.5" /> Pause
         </Button>
       ) : (
-        <Button size="sm" variant="outline" className="h-7" disabled={pending} onClick={() => act(() => resumeEnrollment(ws, id), "Resumed")}>
+        <Button size="xs" variant="outline" disabled={pending} onClick={() => act(() => resumeEnrollment(ws, id), "Resumed")}>
           <Play className="size-3.5" /> Resume
         </Button>
       )}
       <Button
-        size="sm"
+        size="xs"
         variant="ghost"
-        className="h-7 text-destructive"
+        className="text-destructive [&_svg]:text-destructive"
         disabled={pending}
         onClick={() => act(() => stopEnrollmentAction(ws, id), "Stopped")}
       >

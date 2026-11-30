@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { StatusDot } from "@/components/ui/status-dot";
 import { Textarea } from "@/components/ui/textarea";
 import { sendTestEmail } from "@/features/email/actions";
 import { renderTemplate, type TemplateVars } from "@/features/email/render";
@@ -175,13 +176,17 @@ export function TemplateEditor({ ws, template, leads, fromName, fromAddress, sig
                 Used in {template.usedInSteps} sequence step{template.usedInSteps === 1 ? "" : "s"}
               </span>
             )}
-            {dirty && template && <span className="text-xs text-gold">Unsaved changes</span>}
+            {dirty && template && (
+              <StatusDot dotClassName="bg-gold-fill" className="text-xs">
+                Unsaved changes
+              </StatusDot>
+            )}
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="gap-3 sm:flex sm:items-center sm:justify-between">
           <CardTitle>Preview</CardTitle>
           <Select value={leadId} onValueChange={setLeadId}>
             <SelectTrigger className="w-full sm:w-64" aria-label="Preview with lead">

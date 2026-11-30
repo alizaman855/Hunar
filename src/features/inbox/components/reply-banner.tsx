@@ -13,8 +13,11 @@ export function ReplyBanner({ ws, leadId, count, latest }: { ws: string; leadId:
   const [pending, start] = useTransition();
   if (!count) return null;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-tone-ochre/30 bg-tone-ochre-soft px-4 py-3">
-      <MailOpen className="size-5 shrink-0 text-tone-ochre" />
+    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <span className="relative shrink-0">
+        <MailOpen className="size-[18px] text-muted-foreground" aria-hidden />
+        <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-status-replied" />
+      </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">
           {count === 1 ? "New reply" : `${count} new replies`} — any sequence for this lead has been stopped.
