@@ -98,7 +98,7 @@ export function EditableField(props: EditableFieldProps) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="group flex w-full min-w-0 items-start gap-2 rounded-sm px-1 py-0.5 text-left text-sm hover:bg-raised focus-visible:bg-raised"
+          className="group flex w-full min-w-0 items-start gap-2 rounded-sm px-1 py-0.5 text-left text-sm hover:bg-hover focus-visible:bg-hover"
           aria-label={`Edit ${label}`}
         >
           <span className="min-w-0 flex-1 break-words">{display ?? fallbackDisplay(props)}</span>

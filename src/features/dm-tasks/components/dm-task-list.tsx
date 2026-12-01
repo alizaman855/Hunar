@@ -102,7 +102,7 @@ function TaskRow({ ws, task, tz, showWorkspace, templates }: { ws: string; task:
     });
 
   return (
-    <li className="grid gap-2 px-4 py-3 transition-colors hover:bg-raised">
+    <li className="grid gap-2 px-4 py-3 transition-colors hover:bg-hover">
       <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
         <Link href={`/${task.workspace.slug}/leads/${task.lead.id}`} className="font-medium hover:text-gold hover:underline">
           {task.lead.businessName}

@@ -12,7 +12,7 @@ export function LeadsViewToggle({ ws, view }: { ws: string; view: "table" | "boa
   const item = (active: boolean) =>
     cn(
       "inline-flex h-10 items-center gap-1.5 rounded-sm px-2.5 text-[13px] transition-colors md:h-7 [&_svg]:text-muted-foreground",
-      active ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+      active ? "bg-hover font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
   return (

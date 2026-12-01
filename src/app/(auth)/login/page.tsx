@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/brand/logo";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { safeNextPath } from "@/lib/session";
 import { LoginForm } from "@/app/(auth)/login/login-form";
 
@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: Props) {
       <Card className="w-full max-w-sm gap-6 py-8">
         <CardHeader className="gap-2 px-8">
           <Logo className="mb-4" />
-          <CardTitle className="type-page-title">Sign in</CardTitle>
+          <h1 className="type-page-title">Sign in</h1>
           <CardDescription>Leads, outreach and orders for Hunar.</CardDescription>
         </CardHeader>
         <CardContent className="px-8">

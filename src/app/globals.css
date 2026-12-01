@@ -45,6 +45,7 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
+  --color-hover: var(--hover);
   --color-subtle: var(--subtle);
   --color-gold: var(--gold);
   --color-gold-fill: var(--gold-fill);
@@ -103,11 +104,9 @@
   --danger: #a14a3b; /* fill for destructive buttons */
   --status-not-contacted: #8c857a;
   --status-messaged: #5b7a99;
-  --status-replied: #c8963e;
   --status-quoted: #b5683c;
   --status-sample-sent: #4e8a84;
   --status-order: #5e8c4a;
-  --status-lost: #a14a3b;
   --chart-1: #b8975a;
   --chart-2: #7a4e2d;
   --chart-3: #4e8a84;
@@ -130,12 +129,12 @@
 }
 
 /* Light */
-:root,
-.ledger-light {
+:root {
   color-scheme: light;
   --background: #f6f1e8;
   --surface: #fffdf8;
   --raised: #ffffff;
+  --hover: #f1ebe0; /* row/item hover: white would vanish on #fffdf8 */
   --border: #e3dacb;
   --input: #e3dacb;
   --foreground: #1c1a17;
@@ -154,15 +153,17 @@
   --muted-foreground: #6b6358;
   --accent: #f6f1e8; /* menu item highlight */
   --accent-foreground: #1c1a17;
+  --status-replied: #a47a2f; /* #c8963e is 2.4:1 on light; this keeps 3:1 */
+  --status-lost: #a14a3b;
 }
 
 /* Dark (default) */
-.dark,
-.ledger-dark {
+.dark {
   color-scheme: dark;
   --background: #141210;
   --surface: #1c1a17;
   --raised: #24211d;
+  --hover: #24211d;
   --border: #33302b;
   --input: #33302b;
   --foreground: #ede6da;
@@ -171,6 +172,8 @@
   --gold: #b8975a;
   --danger-foreground: #ede6da;
   --destructive: #d4806f; /* #a14a3b is 2.9:1 as text on dark; this is 5.9:1 */
+  --status-replied: #c8963e;
+  --status-lost: #b25241; /* #a14a3b is 2.7:1 on raised; this keeps 3:1 */
   --card: #1c1a17;
   --card-foreground: #ede6da;
   --popover: #1c1a17;
@@ -180,12 +183,6 @@
   --muted: #24211d;
   --accent: #24211d;
   --accent-foreground: #ede6da;
-}
-
-.ledger-light,
-.ledger-dark {
-  background-color: var(--background);
-  color: var(--foreground);
 }
 
 @layer base {
@@ -272,18 +269,4 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted-foreground);
-}
-
-/* Aliases used by /design-preview */
-@utility ledger-page-title {
-  @apply type-page-title;
-}
-@utility ledger-section-title {
-  @apply type-section-title;
-}
-@utility ledger-figure {
-  @apply type-figure;
-}
-@utility ledger-label {
-  @apply type-label;
 }

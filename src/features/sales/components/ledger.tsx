@@ -37,5 +37,5 @@ export const segmentRail = "inline-flex max-w-full flex-wrap gap-0.5 rounded-md 
 export const segmentItem = (active: boolean) =>
   cn(
     "inline-flex h-10 items-center gap-1.5 rounded-sm px-3 text-[13px] transition-colors md:h-8 md:px-2.5",
-    active ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:bg-raised hover:text-foreground",
+    active ? "bg-hover font-medium text-foreground" : "text-muted-foreground hover:bg-hover hover:text-foreground",
   );

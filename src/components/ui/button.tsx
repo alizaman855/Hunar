@@ -12,11 +12,11 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         // Secondary: surface + hairline border.
         outline:
-          "border-border bg-surface text-foreground hover:bg-raised aria-expanded:bg-raised [&_svg]:text-muted-foreground",
+          "border-border bg-surface text-foreground hover:bg-hover aria-expanded:bg-hover [&_svg]:text-muted-foreground",
         secondary:
-          "border-border bg-surface text-foreground hover:bg-raised aria-expanded:bg-raised [&_svg]:text-muted-foreground",
+          "border-border bg-surface text-foreground hover:bg-hover aria-expanded:bg-hover [&_svg]:text-muted-foreground",
         // Ghost: text only.
-        ghost: "text-foreground hover:bg-raised aria-expanded:bg-raised [&_svg]:text-muted-foreground",
+        ghost: "text-foreground hover:bg-hover aria-expanded:bg-hover [&_svg]:text-muted-foreground",
         // Danger: solid #A14A3B.
         destructive: "bg-danger text-danger-foreground hover:bg-danger/90",
         link: "h-auto! px-0! text-gold underline-offset-4 hover:underline",

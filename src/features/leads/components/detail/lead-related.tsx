@@ -60,7 +60,7 @@ export function LeadRelated({ ws, lead, tz, emailCtx, aiEnabled }: Props) {
             {lead.emails.length ? (
               <ul className="flex flex-col divide-y">
                 {lead.emails.map((e) => (
-                  <li key={e.id} className={cn("py-3", e.direction === "IN" && !e.readAt && "-mx-3 rounded-md bg-raised px-3")}>
+                  <li key={e.id} className={cn("py-3", e.direction === "IN" && !e.readAt && "-mx-3 rounded-md bg-hover px-3")}>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <Badge
                         variant={e.direction === "IN" ? "default" : "secondary"}

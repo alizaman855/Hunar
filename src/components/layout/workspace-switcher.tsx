@@ -36,7 +36,7 @@ export function WorkspaceSwitcher({ workspaces, currentSlug }: Props) {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className={cn("max-w-[16rem] justify-between gap-2 px-3", pending && "opacity-70")}
+          className={cn("min-w-0 max-w-[16rem] shrink justify-between gap-2 px-3", pending && "opacity-70")}
           aria-label="Switch workspace"
         >
           <span className="flex min-w-0 items-center gap-2">

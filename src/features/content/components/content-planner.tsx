@@ -53,7 +53,7 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
         type="button"
         onClick={() => setEditing({ post: p, date: p.date })}
         className={cn(
-          "flex min-h-7 w-full items-center gap-1.5 rounded-sm border border-border bg-surface px-1.5 py-1 text-left text-xs hover:bg-raised",
+          "flex min-h-7 w-full items-center gap-1.5 rounded-sm border border-border bg-surface px-1.5 py-1 text-left text-xs hover:bg-hover",
           p.status === "IDEA" && "border-dashed text-muted-foreground",
         )}
         title={`${POST_TYPE_LABEL[p.type]} · ${POST_STATUS_LABEL[p.status]}${p.product ? ` · ${p.product}` : ""}`}
@@ -97,7 +97,7 @@ export function ContentPlanner({ ws, view, anchor, today, posts, unscheduled, wo
               href={href(v)}
               className={cn(
                 "inline-flex items-center rounded-sm px-3 capitalize",
-                view === v ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+                view === v ? "bg-hover font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {v}

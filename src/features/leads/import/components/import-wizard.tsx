@@ -131,7 +131,7 @@ export function ImportWizard({ ws, currentWorkspaceId, workspaces }: Props) {
             }}
             className={cn(
               "flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed border-border p-10 text-center transition-colors focus-within:border-ring",
-              dragOver ? "border-gold-fill bg-raised" : "hover:bg-raised",
+              dragOver ? "border-gold-fill bg-hover" : "hover:bg-hover",
             )}
           >
             <span className="inline-flex size-10 items-center justify-center rounded-full border border-border">
@@ -370,7 +370,7 @@ function PreviewStep({
       }}
       className={cn(
         "inline-flex h-10 items-center gap-2 rounded-md border border-border px-3 text-[13px] tabular-nums transition-colors md:h-8",
-        filter === f ? "bg-raised font-medium text-foreground" : "bg-surface text-muted-foreground hover:bg-raised hover:text-foreground",
+        filter === f ? "bg-hover font-medium text-foreground" : "bg-surface text-muted-foreground hover:bg-hover hover:text-foreground",
         tone,
       )}
       aria-pressed={filter === f}
@@ -573,7 +573,7 @@ function PreviewRowView({
                 onClick={() => onChange({ ...decision, action: o.value })}
                 className={cn(
                   "rounded-sm px-2.5 py-1 text-xs whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  decision.action === o.value ? "bg-raised font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+                  decision.action === o.value ? "bg-hover font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {o.label}

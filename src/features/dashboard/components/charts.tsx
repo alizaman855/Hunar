@@ -35,7 +35,7 @@ export function StatGrid({ stats }: { stats: Stat[] }) {
           </>
         );
         return s.href ? (
-          <Link key={s.label} href={s.href} className="min-w-0 bg-card p-4 transition-colors outline-offset-[-2px] hover:bg-raised">
+          <Link key={s.label} href={s.href} className="min-w-0 bg-card p-4 transition-colors outline-offset-[-2px] hover:bg-hover">
             {body}
           </Link>
         ) : (
@@ -152,7 +152,7 @@ export function BarList({ title, data, unit, note, hrefFor }: { title: string; d
               return (
                 <li key={d.key} className="border-b border-border last:border-0">
                   {href ? (
-                    <Link href={href} className={cn(rowClass, "-mx-2 px-2 outline-offset-[-2px] hover:bg-raised")} title={`${d.label}: ${d.value} ${unit}`}>
+                    <Link href={href} className={cn(rowClass, "-mx-2 px-2 outline-offset-[-2px] hover:bg-hover")} title={`${d.label}: ${d.value} ${unit}`}>
                       {row}
                     </Link>
                   ) : (

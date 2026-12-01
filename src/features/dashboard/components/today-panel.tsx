@@ -29,7 +29,7 @@ export function TodayPanel({ sections }: { sections: TodaySection[] }) {
               <ul className="grid">
                 {s.items.map((i) => (
                   <li key={i.id} className="border-b border-border last:border-0">
-                    <Link href={i.href} className="-mx-2 block px-2 py-2 outline-offset-[-2px] hover:bg-raised">
+                    <Link href={i.href} className="-mx-2 block px-2 py-2 outline-offset-[-2px] hover:bg-hover">
                       <span className="block truncate text-sm">{i.title}</span>
                       <span className="block truncate text-xs text-muted-foreground">{i.detail}</span>
                     </Link>

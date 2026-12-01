@@ -108,7 +108,7 @@ export function KanbanBoard({ ws, leads, tz, dueBefore }: Props) {
             type="button"
             onClick={() => columnRefs.current[s]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" })}
             className={cn(
-              "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-surface px-3 text-xs font-medium whitespace-nowrap hover:bg-raised",
+              "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-surface px-3 text-xs font-medium whitespace-nowrap hover:bg-hover",
             )}
           >
             <span aria-hidden className={cn("size-2 rounded-full", LEAD_STATUS_DOT[s])} />
@@ -172,7 +172,7 @@ function Column({
       aria-label={`${LEAD_STATUS_LABEL[status]} (${count})`}
       className={cn(
         "flex w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-lg border border-border bg-background/60 sm:w-72",
-        isOver && "border-gold-fill bg-raised/60",
+        isOver && "border-gold-fill bg-hover",
       )}
     >
       <header className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
@@ -246,7 +246,7 @@ function CardBody({
 }) {
   const due = relativeDue(lead.nextFollowUpAt, tz);
   return (
-    <article className={cn("flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-sm transition-colors hover:bg-raised", className)}>
+    <article className={cn("flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-sm transition-colors hover:bg-hover", className)}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {href ? (

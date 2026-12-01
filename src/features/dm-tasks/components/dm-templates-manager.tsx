@@ -48,7 +48,7 @@ export function DmTemplatesManager({ ws, templates, sampleVars }: { ws: string; 
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {templates.map((t) => (
-            <li key={t.id} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-raised">
+            <li key={t.id} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-hover">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{t.name}</p>
                 <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted-foreground">{t.body}</p>

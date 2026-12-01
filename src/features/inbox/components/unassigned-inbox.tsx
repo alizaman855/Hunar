@@ -68,7 +68,7 @@ export function UnassignedInbox({ rows, leads, workspaces, defaultWorkspaceId, t
     <div className="flex flex-col gap-2">
       <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
         {rows.map((r) => (
-          <li key={r.id} className={cn("flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-raised", r.readAt && "opacity-60")}>
+          <li key={r.id} className={cn("flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-hover", r.readAt && "opacity-60")}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setExpanded(expanded === r.id ? null : r.id)}>
                 <div className="truncate text-sm font-medium">{r.subject}</div>

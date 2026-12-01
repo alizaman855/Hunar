@@ -36,7 +36,7 @@ export function AppShell({ ctx, notifications, children }: { ctx: WorkspaceConte
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-3 md:px-6">
           <MobileNav slug={ctx.slug} isAllView={isAllView} />
           <WorkspaceSwitcher workspaces={switcherWorkspaces} currentSlug={ctx.slug} />
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <NotificationsMenu {...notifications} slug={ctx.slug} />
             <ThemeToggle />
             <UserMenu />
